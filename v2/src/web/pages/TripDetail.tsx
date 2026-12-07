@@ -4,6 +4,7 @@ import { ConfirmDialog, Dialog } from '../components/Dialog';
 import { SelectField } from '../components/Field';
 import { Copy } from '../components/Icons';
 import { TripTabs } from '../components/TripTabs';
+import { TripPanel } from '../components/TripPanel';
 import { ErrorState, Loading } from '../components/States';
 import { useToast } from '../components/Toast';
 import { agesText, dayLong, euros, instant, plural, ROLE_LABEL, TRIP_STATUS_LABEL } from '../format';
@@ -197,6 +198,8 @@ export function TripDetailPage({ tripId }: { tripId: string }) {
       </div>
 
       <TripTabs tripId={trip.id} current="resumen" />
+
+      <TripPanel trip={trip} members={members} meId={me.id} />
 
       <section className="panel" aria-labelledby="info-h">
         <h2 id="info-h" className="visually-hidden">Datos del viaje</h2>

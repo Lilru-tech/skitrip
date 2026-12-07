@@ -24,3 +24,15 @@ export const closeNotice = (db: D1Database, userId: string, kind: 'friend_reques
 export const closeNoticesBetween = (db: D1Database, a: string, b: string, t: number) =>
   db.prepare(`UPDATE notifications SET read_at = ?3 WHERE read_at IS NULL AND user_id IN (?1, ?2) AND kind IN ('friend_request', 'trip_invitation')
               AND coalesce(json_extract(payload, '$.fromUserId'), json_extract(payload, '$.inviterId')) IN (?1, ?2)`).bind(a, b, t);
+
+/**
+ * Fechas propuestas en un viaje: un aviso a cada miembro salvo quien propone, en el mismo batch que la propuesta.
+ * El nombre del viaje y quién propone van en el aviso (se muestran tal cual aunque luego cambien).
+ */
+export const dateProposalNotices = (db: D1Database, tripId: string, proposalId: string, by: string, start: string, end: string, t: number) =>
+  db.prepare(`INSERT INTO notifications (id, user_id, kind, dedupe_key, payload, created_at)
+              SELECT lower(hex(randomblob(16))), m.user_id, 'date_proposal', 'date_proposal:' || ?2,
+                     json_object('tripId', ?1, 'tripName', tr.name, 'proposalId', ?2, 'start', ?4, 'end', ?5, 'byAlias', u.alias), ?6
+              FROM trip_members m JOIN trips tr ON tr.id = m.trip_id JOIN users u ON u.id = ?3
+              WHERE m.trip_id = ?1 AND m.user_id <> ?3
+              ON CONFLICT (user_id, dedupe_key) DO NOTHING`).bind(tripId, proposalId, by, start, end, t);
