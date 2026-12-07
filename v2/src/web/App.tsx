@@ -26,6 +26,7 @@ import { TripCandidatesPage } from './pages/TripCandidates';
 import { TripSearchesPage } from './pages/TripSearches';
 import { TripExpensesPage } from './pages/TripExpenses';
 import { TripCommentsPage } from './pages/TripComments';
+import { TripPackingPage } from './pages/TripPacking';
 
 export function App() {
   return (
@@ -129,6 +130,7 @@ function AppShell({ path }: { path: string }) {
   else if ((p = match('/viajes/:id/busquedas', path))) page = <TripSearchesPage key={p.id} tripId={p.id} />;
   else if ((p = match('/viajes/:id/gastos', path))) page = <TripExpensesPage key={p.id} tripId={p.id} />;
   else if ((p = match('/viajes/:id/comentarios', path))) page = <TripCommentsPage key={p.id} tripId={p.id} />;
+  else if ((p = match('/viajes/:id/equipaje', path))) page = <TripPackingPage key={p.id} tripId={p.id} />;
   else if ((p = match('/viajes/:id', path))) page = <TripDetailPage key={p.id} tripId={p.id} />;
   else if (match('/viajes', path)) page = <TripsPage />;
   else if (match('/calendario', path)) page = <CalendarPage />;

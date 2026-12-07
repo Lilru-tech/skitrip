@@ -40,14 +40,20 @@ export function ShoppingPage() {
   return (
     <div className="page page-wide">
       <h1>Compra</h1>
-      <p className="notice notice-warn"><strong>No hay precios automáticos de Mercadona:</strong> la cadena no ha autorizado su uso. Los precios los introducís vosotros (a mano, por CSV o pegando un ticket). Por defecto se registran como «Mercadona online, CP 43007».</p>
+      <p className="lead-s">Qué vais a comprar y cuánto costará. Los precios los ponéis vosotros: <strong>no hay precios automáticos de Mercadona</strong> (la cadena no ha autorizado su uso).</p>
       <nav className="trip-tabs" aria-label="Tipo de lista">
         <Link to="/compra?vista=general" className="trip-tab" aria-current={view === 'general' ? 'page' : undefined}>Mis listas generales</Link>
         <Link to="/compra?vista=viaje" className="trip-tab" aria-current={view === 'viaje' ? 'page' : undefined}>Listas de viaje</Link>
       </nav>
       {view === 'general' ? <GeneralLists /> : <TripLists />}
-      <ProductsPanel />
-      <CsvImport />
+      <details className="fold advanced-shopping" data-testid="shopping-advanced">
+        <summary>Opciones avanzadas: productos exactos, precios por CSV y códigos EAN</summary>
+        <div className="stack">
+          <p className="small muted">Para afinar el gasto estimado con productos y precios concretos. Por defecto los precios se registran como «Mercadona online, CP 43007».</p>
+          <ProductsPanel />
+          <CsvImport />
+        </div>
+      </details>
     </div>
   );
 }
@@ -162,6 +168,8 @@ function TripShopping({ tripId }: { tripId: string }) {
   return (
     <>
       <section className="panel stack" aria-labelledby="sl-h">
+        <p className="shop-total" data-testid="shop-total">Gasto estimado: <strong>{euros(estimate.knownCents)}</strong>
+          {estimate.items > 0 && <span className="small muted"> · {estimate.unpriced > 0 ? `${estimate.unpriced} artículo(s) aún sin precio, no cuentan` : 'todos los artículos tienen precio'}</span>}</p>
         <div className="toolbar"><h2 id="sl-h">Lista de la compra <span className="count">{items.length}</span></h2>
           <div className="cluster-s">
             <AddFromGeneral tripId={tripId} onDone={() => void list.reload()} />
@@ -210,9 +218,13 @@ function TripShopping({ tripId }: { tripId: string }) {
         <ReceiptImport tripId={tripId} members={detail.data?.members ?? []} onDone={() => { void list.reload(); void receipts.reload(); }} />
       </section>
 
-      <BasketPanel tripId={tripId} listVersion={items.map((i) => `${i.id}:${i.qty}:${i.product?.id ?? ''}`).join('|')} />
+      {/* Tickets: solo si hay alguno (los que aún no tienen gasto piden acción). */}
+      {(receipts.data?.receipts.length ?? 0) > 0 && <ReceiptsPanel tripId={tripId} tripName={detail.data?.trip.name ?? 'este viaje'} members={detail.data?.members ?? []} receipts={receipts} />}
 
-      <ReceiptsPanel tripId={tripId} tripName={detail.data?.trip.name ?? 'este viaje'} members={detail.data?.members ?? []} receipts={receipts} />
+      <details className="fold" data-testid="shopping-trip-advanced">
+        <summary>Evolución del precio de la cesta</summary>
+        <BasketPanel tripId={tripId} listVersion={items.map((i) => `${i.id}:${i.qty}:${i.product?.id ?? ''}`).join('|')} />
+      </details>
 
       <Dialog open={editing !== null} title="Editar artículo" size="wide" onClose={() => setEditing(null)} busy={busy === 'edit'}
         footer={<>

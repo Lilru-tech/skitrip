@@ -12,6 +12,7 @@ export const TRIP_TABS = [
   { id: 'candidaturas', label: 'Candidaturas', path: '/candidaturas' },
   { id: 'busquedas', label: 'Búsquedas', path: '/busquedas' },
   { id: 'gastos', label: 'Gastos', path: '/gastos' },
+  { id: 'equipaje', label: 'Equipaje', path: '/equipaje' },
   { id: 'comentarios', label: 'Comentarios', path: '/comentarios' },
 ] as const;
 export type TripTabId = (typeof TRIP_TABS)[number]['id'];

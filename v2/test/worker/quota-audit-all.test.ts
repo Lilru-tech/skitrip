@@ -447,6 +447,14 @@ describe('auditoría de consultas: resto de rutas', () => {
 
     // ---------- Destructivas, al final ----------
     await m('DELETE /trips/:id/members/:userId', `${MEMBERS + 1} miembros`, api(o.token, 'DELETE', `${T}/members/${m7.id}`));
+    // Equipaje: 22 sugerencias + 1 común, todos los miembros con marcas.
+    await m('POST /trips/:id/packing/suggested', '16 personales', api(o.token, 'POST', `${T}/packing/suggested`, { kind: 'personal' }));
+    await api(o.token, 'POST', `${T}/packing/suggested`, { kind: 'shared' });
+    const pk = (await m('POST /trips/:id/packing', '22 cosas', api(o.token, 'POST', `${T}/packing`, { name: 'Raquetas', kind: 'shared' }))).json.id;
+    await m('PATCH /trips/:id/packing/:itemId', '—', api(o.token, 'PATCH', `${T}/packing/${pk}`, { assigneeId: m1.id }));
+    await m('PUT /trips/:id/packing/:itemId/check', '—', api(m1.token, 'PUT', `${T}/packing/${pk}/check`, { checked: true }));
+    await m('GET /trips/:id/packing', `23 cosas × ${MEMBERS} miembros`, api(o.token, 'GET', `${T}/packing`));
+    await m('DELETE /trips/:id/packing/:itemId', '—', api(o.token, 'DELETE', `${T}/packing/${pk}`));
     await m('DELETE /trips/:id/members/:userId (abandonar)', `${MEMBERS} miembros`, api(m6.token, 'DELETE', `${T}/members/${m6.id}`));
     await m('POST /trips/:id/transfer', '—', api(o.token, 'POST', `${T}/transfer`, { userId: m1.id }));
     await m('DELETE /trips/:id', 'viaje completo (gastos, compra, tickets, candidaturas, comentarios)', api(m1.token, 'DELETE', T));

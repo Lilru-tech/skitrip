@@ -22,6 +22,7 @@ import { cronRefreshForecasts, purgeWeatherUsage } from './weather';
 import { holidayRoutes } from './routes/holidays';
 import { fuelRoutes } from './routes/fuel';
 import { pushRoutes } from './routes/push';
+import { packingRoutes } from './routes/packing';
 import { dispatchPush } from './push';
 import { kmHistoryRoutes } from './routes/km-history';
 import { purgeGeoUsage } from './geo';
@@ -161,6 +162,7 @@ app.route('/api/public', weatherRoutes);
 app.route('/api/public', holidayRoutes);
 app.route('/api/public', fuelRoutes);
 app.route('/api/push', pushRoutes);
+app.route('/api/trips', packingRoutes);
 app.route('/api/public', kmHistoryRoutes);
 
 app.all('/api/*', () => {
