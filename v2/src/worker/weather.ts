@@ -3,6 +3,7 @@
 // antigüedad: nunca se activa un servicio de pago ni se presenta una previsión ausente como buen tiempo.
 import pointsDoc from '../../data/weather-points.json';
 import type { Env } from './env';
+import { todayMadrid } from '../core/dates';
 import { dailyFromHourly, FORECAST_DAYS, FORECAST_MODELS, FORECAST_TTL_MS, HOURLY_VARS, splitModels, UNITS_PER_POINT, type ModelId, type StoredForecast } from '../core/weather';
 
 export interface WeatherPoint {
@@ -86,8 +87,11 @@ export async function refreshForecasts(db: D1Database, env: Env, areaIds: readon
         areaId: p.areaId, fetchedAt: nowMs, lat: list[i].latitude, lon: list[i].longitude, elevation: list[i].elevation ?? p.elevation, runs,
         days: Object.fromEntries(FORECAST_MODELS.map((m) => [m.id, dailyFromHourly(per[m.id])])),
       };
-      return db.prepare('UPDATE weather_forecasts SET fetched_at = ?2, payload = ?3, refreshing_until = NULL, last_error = NULL WHERE area_id = ?1').bind(p.areaId, nowMs, JSON.stringify(stored));
-    }));
+      return [
+        db.prepare('UPDATE weather_forecasts SET fetched_at = ?2, payload = ?3, refreshing_until = NULL, last_error = NULL WHERE area_id = ?1').bind(p.areaId, nowMs, JSON.stringify(stored)),
+        snowfallNotices(db, p.areaId, snowfallDays(stored), nowMs),
+      ];
+    }).flat());
     return { refreshed: mine.map((p) => p.areaId) };
   } catch (e) {
     const err = e instanceof WeatherUnavailable ? e : new WeatherUnavailable('provider', 'No se ha podido consultar Open-Meteo ahora. Se muestra la última previsión guardada, si la hay.');
@@ -105,8 +109,15 @@ export const needsRefresh = (r: ForecastRow | undefined, nowMs: number) => !r?.f
  * gasta). 3 puntos por pasada mantienen la agregación en pocos ms de CPU incluso con el isolate en frío.
  */
 export async function cronRefreshForecasts(db: D1Database, env: Env, nowMs: number, max = 3) {
-  const { results } = await db.prepare(`SELECT area_id FROM weather_forecasts WHERE last_requested_at >= ?1 AND (fetched_at IS NULL OR fetched_at < ?2)
-                                        ORDER BY COALESCE(fetched_at, 0) LIMIT ?3`).bind(nowMs - 48 * 3600_000, nowMs - FORECAST_TTL_MS, max).all<{ area_id: string }>();
+  // Estaciones consultadas en las últimas 48 h y, además, las de viajes que empiezan en los próximos 10 días (para los
+  // avisos de nevada aunque nadie abra la ficha).
+  const today = todayMadrid(nowMs);
+  const { results } = await db.prepare(`WITH wanted AS (
+      SELECT area_id FROM weather_forecasts WHERE last_requested_at >= ?1
+      UNION SELECT area_id FROM trips WHERE area_id IS NOT NULL AND status IN ('planning', 'decided') AND start_date IS NOT NULL
+        AND end_date >= ?4 AND start_date <= date(?4, '+10 days'))
+    SELECT w.area_id FROM wanted w LEFT JOIN weather_forecasts f ON f.area_id = w.area_id
+    WHERE f.fetched_at IS NULL OR f.fetched_at < ?2 ORDER BY COALESCE(f.fetched_at, 0) LIMIT ?3`).bind(nowMs - 48 * 3600_000, nowMs - FORECAST_TTL_MS, max, today).all<{ area_id: string }>();
   if (!results.length) return { refreshed: [] as string[] };
   return refreshForecasts(db, env, results.map((r) => r.area_id), nowMs);
 }
@@ -114,3 +125,31 @@ export async function cronRefreshForecasts(db: D1Database, env: Env, nowMs: numb
 /** Borra el contador de unidades de hace más de 35 días. */
 export const purgeWeatherUsage = (db: D1Database, nowMs: number) =>
   db.prepare('DELETE FROM weather_usage WHERE day < ?1').bind(new Date(nowMs - 35 * 86400_000).toISOString().slice(0, 10)).run();
+
+/** Nevada prevista que merece aviso: días con al menos 10 cm en el MÍNIMO de los modelos (≥ 2) que cubren el día. */
+export const SNOWFALL_NOTICE_CM = 10;
+export function snowfallDays(stored: StoredForecast): { date: string; cm: number }[] {
+  const by = new Map<string, number[]>();
+  for (const days of Object.values(stored.days)) for (const d of days ?? []) {
+    if (!d.covered || d.snow == null) continue;
+    by.set(d.date, [...(by.get(d.date) ?? []), d.snow]);
+  }
+  return [...by].filter(([, v]) => v.length >= 2).map(([date, v]) => ({ date, cm: Math.floor(Math.min(...v)) })).filter((x) => x.cm >= SNOWFALL_NOTICE_CM);
+}
+
+/**
+ * Aviso de nevada a cada miembro de los viajes activos a esa estación: días con nevada desde 3 días antes de la salida
+ * hasta la vuelta, y solo si el viaje empieza en los próximos 10 días. Uno por viaje y día (no se repite).
+ */
+export const snowfallNotices = (db: D1Database, areaId: string, days: { date: string; cm: number }[], nowMs: number) =>
+  db.prepare(`INSERT INTO notifications (id, user_id, kind, dedupe_key, payload, created_at)
+    SELECT lower(hex(randomblob(16))), m.user_id, 'snowfall', 'snowfall:' || t.id || ':' || d.date,
+           json_object('tripId', t.id, 'tripName', t.name, 'areaId', a.id, 'areaName', a.name, 'date', d.date, 'cm', d.cm,
+                       'message', 'Se prevén al menos ' || d.cm || ' cm el ' || substr(d.date, 9, 2) || '/' || substr(d.date, 6, 2) || ' (lo que dan todos los modelos que lo cubren), para tu viaje «' || t.name || '».'), ?3
+    FROM (SELECT json_extract(value, '$.date') AS date, json_extract(value, '$.cm') AS cm FROM json_each(?2)) d
+    JOIN trips t ON t.area_id = ?1 AND t.status IN ('planning', 'decided') AND t.start_date IS NOT NULL AND t.end_date >= ?4 AND t.start_date <= date(?4, '+10 days')
+                AND d.date >= ?4 AND d.date >= date(t.start_date, '-3 days') AND d.date <= t.end_date
+    JOIN trip_members m ON m.trip_id = t.id
+    JOIN areas a ON a.id = ?1
+    WHERE true
+    ON CONFLICT (user_id, dedupe_key) DO NOTHING`).bind(areaId, JSON.stringify(days), nowMs, todayMadrid(nowMs));

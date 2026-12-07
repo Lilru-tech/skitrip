@@ -420,6 +420,16 @@ describe('auditoría de consultas: resto de rutas', () => {
       await m('GET /public/holidays', '31 días con 2.500 periodos guardados', api(null, 'GET', '/api/public/holidays?desde=2027-02-01&hasta=2027-03-03'));
       await m('POST /ingest/fuel', '4 filas', api(INGEST, 'POST', '/api/ingest/fuel', { rows: ['diesel', 'gasoline95'].flatMap((product) => ['43', '08'].map((province) => ({ day: '2026-12-07', province, product, avgMillis: 1450, minMillis: 1400, stations: 100 }))) }));
       await m('GET /public/fuel', 'provincia con 4 filas', api(null, 'GET', '/api/public/fuel?provincia=43'));
+      // Avisos al dispositivo (el servicio de push se simula: sin red).
+      const pushFetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(null, { status: 201 }));
+      const pk = await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']) as CryptoKeyPair;
+      const b64 = (b: ArrayBuffer | Uint8Array) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      const sub = { endpoint: 'https://fcm.googleapis.com/fcm/send/audit', keys: { p256dh: b64(await crypto.subtle.exportKey('raw', pk.publicKey) as ArrayBuffer), auth: b64(crypto.getRandomValues(new Uint8Array(16))) } };
+      await m('GET /push/key', 'claves ya creadas o nuevas', api(o.token, 'GET', '/api/push/key'));
+      await m('POST /push/subscriptions', '1 dispositivo', api(o.token, 'POST', '/api/push/subscriptions', sub));
+      await m('POST /push/test', '1 dispositivo', api(o.token, 'POST', '/api/push/test', { endpoint: sub.endpoint }));
+      await m('POST /push/subscriptions/remove', '1 dispositivo', api(o.token, 'POST', '/api/push/subscriptions/remove', { endpoint: sub.endpoint }));
+      pushFetch.mockRestore();
       await m('GET /public/holidays/marks', '200 días con 2.500 periodos guardados', api(null, 'GET', '/api/public/holidays/marks?calendario=es-ct&desde=2026-12-01&hasta=2027-06-18'));
     }
     {

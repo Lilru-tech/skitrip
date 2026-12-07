@@ -7,7 +7,7 @@
 // que ya no son válidas.
 
 const UPSERT = `INSERT INTO notifications (id, user_id, kind, dedupe_key, payload, created_at) VALUES (lower(hex(randomblob(16))), ?1, ?2, ?3, ?4, ?5)
-  ON CONFLICT (user_id, dedupe_key) DO UPDATE SET payload = excluded.payload, created_at = excluded.created_at, read_at = NULL`;
+  ON CONFLICT (user_id, dedupe_key) DO UPDATE SET payload = excluded.payload, created_at = excluded.created_at, read_at = NULL, pushed_at = NULL`;
 
 export const friendRequestNotice = (db: D1Database, to: string, from: string, requestId: string, t: number) =>
   db.prepare(UPSERT).bind(to, 'friend_request', `friend_request:${from}`, JSON.stringify({ requestId, fromUserId: from }), t);
