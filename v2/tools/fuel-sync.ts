@@ -14,8 +14,7 @@ const TOKEN = process.env.SKITRIP_INGEST_TOKEN ?? '';
 const BASE = (process.env.FUEL_API_URL ?? 'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes').replace(/\/$/, '');
 const DRY = process.argv.includes('--dry-run');
 
-// El servicio del Ministerio a veces responde 503 un rato: tres intentos (0 s, 20 s, 60 s). En la simulación de una PR,
-// si sigue caído solo se avisa (no depende del cambio); en la pasada diaria es un fallo visible.
+// El servicio del Ministerio a veces responde 503: tres intentos (0 s, 20 s, 60 s).
 async function fetchWithRetry(url: string, name: string): Promise<Response | null> {
   let last = '';
   for (const wait of [0, 20_000, 60_000]) {
@@ -27,8 +26,10 @@ async function fetchWithRetry(url: string, name: string): Promise<Response | nul
       if (r.status < 500 && r.status !== 429) break;
     } catch (e) { last = e instanceof Error ? e.message : String(e); }
   }
-  if (DRY) { console.log(`::warning::Ministerio ${name} no disponible ahora (${last}); simulación sin datos.`); return null; }
-  throw new Error(`Ministerio ${name}: ${last}`);
+  // Desde los servidores de GitHub el servicio responde a veces 503 durante horas: no es un fallo de SkiTrip. Se avisa
+  // en el registro y no se guarda nada; el presupuesto dice entonces que no hay precio del día.
+  console.log(`::warning::Ministerio ${name} no disponible ahora (${last}); no se guarda nada hoy.`);
+  return null;
 }
 
 async function main() {

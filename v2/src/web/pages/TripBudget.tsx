@@ -136,6 +136,8 @@ function Budget({ tripId, detail }: { tripId: string; detail: TripDetail }) {
     if (!f.fuel.trim() && diesel && fuel.data?.day) {
       f.fuel = centsToInput(millisToCents(diesel.avgMillis));
       out.push({ field: 'Combustible', text: `${euros(millisToCents(diesel.avgMillis))}/l, media de ${FUEL_LABEL.diesel} en ${fuel.data.provinceName} el ${numDate(fuel.data.day)} (${diesel.stations} gasolineras, Ministerio). Si vuestro coche es de gasolina, cámbialo.` });
+    } else if (!f.fuel.trim()) {
+      out.push({ field: 'Combustible', text: 'Sin precio del día: el servicio oficial de precios no ha respondido. Escribe el de tu gasolinera habitual.' });
     }
     if (!f.litres.trim()) { f.litres = DEFAULT_LITRES_PER_100KM.toString().replace('.', ','); out.push({ field: 'Consumo', text: `${f.litres} l/100 km, consumo típico de un turismo cargado en montaña.` }); }
     for (const [key, kind, label] of [['forfait', 'forfait', 'Forfait por día'], ['rental', 'rental', 'Alquiler por día']] as const) {
