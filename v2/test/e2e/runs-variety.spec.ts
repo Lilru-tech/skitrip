@@ -49,6 +49,8 @@ test('planificar muestra el catálogo de pistas; esquiar ahora, las abiertas del
   await expect(det).toHaveAttribute('open', '');
   await expect(det.getByRole('link', { name: /Listado oficial/ })).toHaveAttribute('href', 'https://example.invalid/epsilon-listado');
   await expect(det).toContainText('· contado pista a pista · dato del 01/10/2026 · consultado el 19/10/2026');
+  // La explicación vive en «Cómo se compara», plegada por defecto.
+  await page.locator('details.compare-help > summary').click();
   await expect(page.getByText(/el catálogo de cada estación, que no garantiza qué pistas estarán abiertas/)).toBeVisible();
 
   // Peso a 0 por defecto; con solo «Variedad de pistas», más pistas = más puntos y Beta (no comparable) queda sin dato.
