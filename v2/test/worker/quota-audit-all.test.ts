@@ -291,6 +291,8 @@ describe('auditoría de consultas: resto de rutas', () => {
     await m('GET /offers/:oid/history', '367 observaciones', api(o.token, 'GET', `/api/offers/${offerIds[150]}/history`));
 
     // ---------- Avisos: marcar como leídos ----------
+    // Las propuestas de fechas de arriba generan avisos date_proposal; se retiran para medir con 100/60 exactos.
+    await db.prepare("DELETE FROM notifications WHERE kind = 'date_proposal'").run();
     const unread = async (uid: string) => (await db.prepare('SELECT id FROM notifications WHERE user_id = ?1 AND read_at IS NULL').bind(uid).all<{ id: string }>()).results.map((r) => r.id);
     const oUnread = await unread(o.id), m1Unread = await unread(m1.id);
     expect(oUnread.length).toBe(100);
