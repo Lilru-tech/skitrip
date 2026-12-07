@@ -20,6 +20,7 @@ import { runAdminRoutes } from './routes/runs-admin';
 import { weatherRoutes } from './routes/weather';
 import { cronRefreshForecasts, purgeWeatherUsage } from './weather';
 import { holidayRoutes } from './routes/holidays';
+import { fuelRoutes } from './routes/fuel';
 import { kmHistoryRoutes } from './routes/km-history';
 import { purgeGeoUsage } from './geo';
 import { purgeRateLimits } from './ratelimit';
@@ -146,6 +147,7 @@ app.route('/api/geo', geoRoutes);
 app.route('/api/admin/runs', runAdminRoutes);
 app.route('/api/public', weatherRoutes);
 app.route('/api/public', holidayRoutes);
+app.route('/api/public', fuelRoutes);
 app.route('/api/public', kmHistoryRoutes);
 
 app.all('/api/*', () => {

@@ -13,6 +13,13 @@ import { useResource } from '../hooks';
 import { Link } from '../router';
 import type { TripDetail } from '../types';
 import type { BudgetComponent, BudgetResult } from '../../core/budget';
+import { costRef, TOLLS_NOTE } from '../cost-refs';
+import { DEFAULT_LITRES_PER_100KM, FUEL_LABEL, millisToCents } from '../../core/fuel';
+import { numDate } from '../format';
+
+interface FuelResponse { province: string; provinceName: string; day: string | null; source: string; prices: Partial<Record<'diesel' | 'gasoline95', { avgMillis: number; minMillis: number; stations: number }>> }
+/** Una línea de lo que se ha rellenado con referencias, con su fuente. */
+interface Filled { field: string; text: string; url?: string }
 
 interface BudgetParams {
   version: number; fuel_cents_per_litre: number | null; litres_per_100km_x10: number | null; tolls_cents_per_car: number | null; parking_cents_per_car: number | null; railway_cents_per_person: number | null;
@@ -83,7 +90,10 @@ function Budget({ tripId, detail }: { tripId: string; detail: TripDetail }) {
   const [err, setErr] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [filled, setFilled] = useState<Filled[]>([]);
   const canEdit = detail.trip.role !== 'member';
+  const province = detail.trip.originId === 'sabadell' ? '08' : '43';
+  const fuel = useResource(() => get<FuelResponse>(`/api/public/fuel?provincia=${province}`).catch(() => null), [province]);
 
   if (b.loading && !b.data) return <Loading />;
   if (b.error && !b.data) return <ErrorState message={b.error} onRetry={b.reload} />;
@@ -114,6 +124,31 @@ function Budget({ tripId, detail }: { tripId: string; detail: TripDetail }) {
       if (e instanceof ApiError && e.isConflict) setConflict(true);
       else setErr(errorMessage(e));
     } finally { setBusy(false); }
+  };
+
+  // Rellena SOLO lo que está vacío con referencias (precio del combustible del día, consumo típico, forfait, alquiler y
+  // peajes de la estación del viaje). No guarda: abre el formulario para revisarlo.
+  const fillWithRefs = () => {
+    const f = toForm(params);
+    const out: Filled[] = [];
+    const area = detail.trip.areaId ?? null;
+    const diesel = fuel.data?.prices.diesel;
+    if (!f.fuel.trim() && diesel && fuel.data?.day) {
+      f.fuel = centsToInput(millisToCents(diesel.avgMillis));
+      out.push({ field: 'Combustible', text: `${euros(millisToCents(diesel.avgMillis))}/l, media de ${FUEL_LABEL.diesel} en ${fuel.data.provinceName} el ${numDate(fuel.data.day)} (${diesel.stations} gasolineras, Ministerio). Si vuestro coche es de gasolina, cámbialo.` });
+    }
+    if (!f.litres.trim()) { f.litres = DEFAULT_LITRES_PER_100KM.toString().replace('.', ','); out.push({ field: 'Consumo', text: `${f.litres} l/100 km, consumo típico de un turismo cargado en montaña.` }); }
+    for (const [key, kind, label] of [['forfait', 'forfait', 'Forfait por día'], ['rental', 'rental', 'Alquiler por día']] as const) {
+      const r = costRef(kind, area);
+      if (!f[key].trim() && r) { f[key] = centsToInput(r.cents); out.push({ field: label, text: `${euros(r.cents)}${r.detail ? ` (${r.detail})` : ''}. ${r.label}.`, url: r.url }); }
+    }
+    if (!f.tolls.trim() && area) {
+      const r = costRef('tolls', area);
+      f.tolls = centsToInput(r?.cents ?? 0);
+      out.push(r ? { field: 'Peajes', text: `${euros(r.cents)} por coche, ${r.detail}. ${r.label}.`, url: r.url } : { field: 'Peajes', text: `0 €. ${TOLLS_NOTE}` });
+    }
+    setFilled(out);
+    setForm(f); setErr(null); setConflict(false);
   };
 
   const reloadAfterConflict = async () => {
@@ -147,7 +182,10 @@ function Budget({ tripId, detail }: { tripId: string; detail: TripDetail }) {
 
       <section className="panel stack" aria-labelledby="b-parts">
         <div className="toolbar"><h2 id="b-parts">Partes del presupuesto</h2>
-          {canEdit && <button type="button" className="btn btn-secondary" onClick={() => { setForm(toForm(params)); setErr(null); setConflict(false); }}>Editar parámetros</button>}</div>
+          {canEdit && <span className="cluster-s">
+            {!result.complete && <button type="button" className="btn btn-primary" onClick={fillWithRefs}>Rellenar con referencias</button>}
+            <button type="button" className="btn btn-secondary" onClick={() => { setFilled([]); setForm(toForm(params)); setErr(null); setConflict(false); }}>Editar parámetros</button>
+          </span>}</div>
         <ul className="list" aria-label="Partes del presupuesto">
           {result.components.map((c) => (
             <li key={c.key} className="budget-row" data-component={c.key} data-status={c.status}>
@@ -173,6 +211,13 @@ function Budget({ tripId, detail }: { tripId: string; detail: TripDetail }) {
             : <button type="submit" form="budget-form" className="btn btn-primary" disabled={busy}>{busy ? 'Guardando…' : 'Guardar'}</button>}
         </>}>
         {conflict && <p className="notice notice-warn" role="alert"><strong>Otra persona ha cambiado el presupuesto.</strong> No se ha guardado nada. Carga la versión actual; tus valores se mantienen en el formulario.</p>}
+        {form && filled.length > 0 && (
+          <div className="notice notice-info stack-s" data-testid="filled-refs">
+            <p><strong>Rellenado con referencias</strong> (solo lo que estaba vacío). Revísalo y guarda; puedes cambiar cualquier valor.</p>
+            <ul className="small">{filled.map((x) => <li key={x.field}><strong>{x.field}:</strong> {x.text}{x.url && <> <a href={x.url} target="_blank" rel="noreferrer">Fuente</a></>}</li>)}</ul>
+            {!form.parking.trim() && <p className="small">Parking: no hay referencia. Si en la estación es gratuito, pon 0.</p>}
+          </div>
+        )}
         {form && (
           <form id="budget-form" className="form-grid" onSubmit={(e) => { e.preventDefault(); void save(); }} noValidate>
             <Field label="Combustible (€/litro)" inputMode="decimal" value={form.fuel} onChange={(e) => setForm({ ...form, fuel: e.target.value })} />

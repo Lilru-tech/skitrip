@@ -446,6 +446,24 @@ ingestRoutes.post('/holidays', async (c) => {
   return c.json({ deleted: del.meta.changes ?? 0, written: ins.meta.changes ?? 0, received: body.periods.length });
 });
 
+// ---------- Precios de carburantes (Ministerio, cada día desde Actions: tools/fuel-sync.ts) ----------
+const zFuelRow = z.object({
+  day: zDate, province: z.string().regex(/^\d{2}$/), product: z.enum(['diesel', 'gasoline95']),
+  avgMillis: z.number().int().min(500).max(4000), minMillis: z.number().int().min(500).max(4000), stations: z.number().int().min(1).max(5000),
+}).refine((r) => r.minMillis <= r.avgMillis, 'mínimo mayor que la media');
+
+/** Guarda la media del día por provincia y producto (repetir el envío sustituye la del mismo día). 1 sentencia. */
+ingestRoutes.post('/fuel', async (c) => {
+  const { rows } = await parseBody(c, z.object({ rows: z.array(zFuelRow).min(1).max(20) }));
+  const J = (k: string) => `json_extract(value, '$.${k}')`;
+  const r = await c.env.DB.prepare(
+    `INSERT INTO fuel_prices (day, province, product, avg_millis, min_millis, stations, fetched_at)
+     SELECT ${J('day')}, ${J('province')}, ${J('product')}, ${J('avgMillis')}, ${J('minMillis')}, ${J('stations')}, ?2 FROM json_each(?1) WHERE true
+     ON CONFLICT(province, product, day) DO UPDATE SET avg_millis = excluded.avg_millis, min_millis = excluded.min_millis, stations = excluded.stations, fetched_at = excluded.fetched_at`,
+  ).bind(JSON.stringify(rows), now()).run();
+  return c.json({ written: r.meta.changes ?? 0, received: rows.length });
+});
+
 // ---------- Km de partes archivados (Wayback Machine; workflow manual «v2 · km archivados»: tools/collectors/km-archive.ts) ----------
 const zArchiveRow = z.object({
   areaId: zId, obsDate: zDate, dateBasis: z.enum(['report', 'copy']),
