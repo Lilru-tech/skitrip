@@ -25,6 +25,10 @@ test('planificar compara todas; esquiar ahora solo recomienda abiertas confirmad
   await expect(card('Beta')).toContainText('último dato capturado hace más de');
   await expect(card('Beta')).toContainText('(último estado publicado: abierta). No se da por cerrada.');
   await expect(near).toContainText('Épsilon Cerrada');
+  // Km abiertos en el resumen al planificar, sin abrir «Ver detalles»; sin parte vigente, el total y el motivo.
+  await expect(page.getByTestId('cmp-km-e2e-dominio')).toHaveText('85 km abiertos de 120 km');
+  await expect(page.getByTestId('cmp-km-e2e-dominio')).toBeVisible();
+  await expect(page.getByTestId('cmp-km-e2e-beta')).toContainText('abiertos hoy: sin dato vigente');
   // Apertura y actualidad separadas: «Dato reciente» es neutro y no dice «Abierta».
   const dominioDetails = card('Dominio Alfa').locator('details.area-more');
   await dominioDetails.locator('summary').click();
