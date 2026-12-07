@@ -62,4 +62,17 @@ describe('API pública', () => {
     expect(json.fetchedAt).toBeNull();
     expect(json.calendars.every((c: any) => c.unknownDays.length === 1)).toBe(true);
   });
+  it('marcas para el calendario: un calendario, solo todo el territorio, como mucho 200 días', async () => {
+    await ingest({ from: '2026-11-01', to: '2028-10-01', periods: [...base, per('es-ct', 'school', '2027-12-22', '2028-01-07', 'Navidad escolar'), per('es-ct', 'public', '2027-12-24', '2027-12-24', 'Local', 'part')] });
+    const { status, json } = await get('/api/public/holidays/marks?calendario=es-ct&desde=2027-12-20&hasta=2027-12-27');
+    expect(status).toBe(200);
+    expect(json.days).toEqual({
+      '2027-12-22': ['Vacaciones: Navidad escolar'], '2027-12-23': ['Vacaciones: Navidad escolar'], '2027-12-24': ['Vacaciones: Navidad escolar'],
+      '2027-12-25': ['Vacaciones: Navidad escolar'], '2027-12-26': ['Vacaciones: Navidad escolar', 'Festivo: San Esteban'], '2027-12-27': ['Vacaciones: Navidad escolar'],
+    });
+    expect((await get('/api/public/holidays/marks?calendario=xx&desde=2027-12-20&hasta=2027-12-27')).status).toBe(422);
+    expect((await get('/api/public/holidays/marks?calendario=es-ct&desde=2027-01-01&hasta=2027-08-01')).status).toBe(422);
+    expect((await get('/api/public/holidays/marks?calendario=es-ct&desde=2027-12-20')).status).toBe(422);
+  });
 });
+
