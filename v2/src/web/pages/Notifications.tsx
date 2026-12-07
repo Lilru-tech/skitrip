@@ -3,7 +3,7 @@ import { errorMessage, get, post } from '../api';
 import { Bell } from '../components/Icons';
 import { Empty, ErrorState, Loading } from '../components/States';
 import { useToast } from '../components/Toast';
-import { euros, instant } from '../format';
+import { dayShort, euros, instant } from '../format';
 import { useBusy, useResource } from '../hooks';
 import { Link, usePageTitle } from '../router';
 import { announceNotificationsChanged, PULSE, startUnreadPolling, useNotificationsPulse } from '../notifications-live';
@@ -64,6 +64,14 @@ function describe(n: NotificationItem): { title: string; body: string } {
     const who = n.inviterAlias ?? 'Una persona';
     const until = n.state === 'pending' && n.expiresAt ? ` Caduca el ${instant(n.expiresAt)}.` : '';
     return { title: `${who} te invita al viaje ${trip}`, body: n.state === 'pending' ? `Puedes unirte o rechazarla. Marcar el aviso como leído no la acepta.${until}` : 'La invitación ya no está pendiente: no hace falta hacer nada.' };
+  }
+  if (n.kind === 'date_proposal' && typeof p.start === 'string' && typeof p.end === 'string') {
+    const who = typeof p.byAlias === 'string' ? p.byAlias : 'Alguien';
+    const trip = typeof p.tripName === 'string' ? `«${p.tripName}»` : 'tu viaje';
+    return { title: `${who} propone fechas para ${trip}`, body: `Del ${dayShort(p.start)} al ${dayShort(p.end)}. Vota sí, quizá o no en el calendario del viaje; quien organiza fija las fechas.` };
+  }
+  if (n.kind === 'snowfall' && typeof p.areaName === 'string') {
+    return { title: `Nieve nueva en ${p.areaName}`, body: typeof p.message === 'string' ? p.message : 'Hay nieve nueva prevista.' };
   }
   return { title: 'Aviso', body: typeof p.message === 'string' ? p.message : 'Hay novedades en SkiTrip.' };
 }
@@ -151,6 +159,8 @@ export function NotificationsPage() {
                   </div>
                 )}
                 {n.kind === 'trip_invitation' && n.state === 'accepted' && n.tripId && <Link to={`/viajes/${n.tripId}`}>Ir al viaje</Link>}
+                {n.kind === 'date_proposal' && typeof n.payload.tripId === 'string' && <Link to={`/viajes/${n.payload.tripId}/calendario`}>Votar las fechas</Link>}
+                {n.kind === 'snowfall' && typeof n.payload.areaId === 'string' && <Link to={`/estaciones/${n.payload.areaId}`}>Ver la estación</Link>}
                 {!n.read_at && (
                   <button type="button" className="btn btn-link" disabled={busy != null} onClick={() => void markRead([n.id])}>Marcar como leído</button>
                 )}

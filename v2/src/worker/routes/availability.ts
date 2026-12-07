@@ -6,6 +6,7 @@ import type { AppEnv } from '../env';
 import { requireTripMember, visibleAvailabilityOwners } from '../access';
 import { ApiError, conflict, newId, notFound, now, parseBody, parseQuery } from '../http';
 import { zDate, zId } from '../schemas';
+import { dateProposalNotices } from '../notices';
 
 export const availabilityRoutes = new Hono<AppEnv>();
 
@@ -213,7 +214,12 @@ availabilityRoutes.post('/trip/:tripId/proposals', async (c) => {
   if (end < start || daysBetween(start, end) > 30) throw new ApiError(422, 'validation', 'Propuesta de fechas no válida.');
   const id = newId();
   try {
-    await c.env.DB.prepare('INSERT INTO date_proposals (id, trip_id, start_date, end_date, proposed_by, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(id, tripId, start, end, me, now()).run();
+    // La propuesta y el aviso al resto del grupo van juntos: si una falla, no queda ninguna.
+    const t = now();
+    await c.env.DB.batch([
+      c.env.DB.prepare('INSERT INTO date_proposals (id, trip_id, start_date, end_date, proposed_by, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)').bind(id, tripId, start, end, me, t),
+      dateProposalNotices(c.env.DB, tripId, id, me, start, end, t),
+    ]);
   } catch (e) {
     if (/UNIQUE/.test(String(e))) throw conflict('Esas fechas ya están propuestas.');
     throw e;

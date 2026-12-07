@@ -7,6 +7,8 @@ import { euros, range, ROLE_LABEL, TRIP_STATUS_LABEL, plural } from '../format';
 import { useBusy, useResource } from '../hooks';
 import { Link, navigate, usePageTitle } from '../router';
 import type { MyInvitation, Trip } from '../types';
+import type { Catalog } from '../catalog';
+import { daysBetween, todayMadrid } from '../../core/dates';
 import { announceNotificationsChanged, useNotificationsPulse } from '../notifications-live';
 import { emptyTripForm, formToPayload, TripForm, validateTripForm, type TripFormValues } from './TripForm';
 import { GettingStarted, LegacyPendingNotice } from '../components/GettingStarted';
@@ -16,6 +18,10 @@ export function TripsPage() {
   const toast = useToast();
   const trips = useResource(() => get<{ trips: (Trip & { role: 'owner' | 'editor' | 'member' })[] }>('/api/trips'), []);
   const invs = useResource(() => get<{ invitations: MyInvitation[] }>('/api/trips/invitations/mine'), []);
+  // Nombre de la estación de cada viaje (el catálogo público va en caché); sin catálogo, la tarjeta sigue sin él.
+  const catalog = useResource(() => get<Catalog>('/api/public/catalog').catch(() => null), []);
+  const areaName = (id: string | null) => (id ? catalog.data?.areas.find((a) => a.id === id)?.name ?? null : null);
+  const today = todayMadrid();
   // Una invitación nueva desde otra sesión aparece sin recargar la página.
   useNotificationsPulse(() => { void invs.reload(); });
   const { busy, run } = useBusy();
@@ -100,6 +106,8 @@ export function TripsPage() {
             <li key={t.id} className="trip-card">
               <Link to={`/viajes/${t.id}`} className="trip-card-link">
                 <span className="trip-card-name">{t.name}</span>
+                <span className="trip-card-meta">{areaName(t.areaId) ?? 'Estación por decidir'}
+                  {t.startDate && t.startDate >= today && (t.status === 'planning' || t.status === 'decided') && ` · faltan ${plural(daysBetween(today, t.startDate), 'día', 'días')}`}</span>
                 <span className="trip-card-meta">
                   {t.startDate && t.endDate ? range(t.startDate, t.endDate) : 'Fechas por decidir'}
                   {t.nights != null && ` · ${plural(t.nights, 'noche', 'noches')}`}
