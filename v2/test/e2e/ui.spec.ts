@@ -66,23 +66,28 @@ test('el calendario se maneja solo con teclado', async ({ page, request }) => {
     await page.keyboard.press('Tab');
     date = await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.date);
   }
+  // El foco empieza en el primer día seleccionable: el 1 de diciembre o, con la temporada empezada, hoy (los días
+  // pasados no se pueden marcar). Los pasos siguientes son relativos a ese día.
   const y = seasonStartYear();
-  expect(date).toBe(`${y}-12-01`);
+  const todayMadrid = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
+  const base = todayMadrid > `${y}-12-01` ? todayMadrid : `${y}-12-01`;
+  const plus = (n: number) => { const d = new Date(`${base}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  expect(date).toBe(base);
 
   const active = () => page.evaluate(() => (document.activeElement as HTMLElement).dataset.date);
   await page.keyboard.press('ArrowRight');
-  expect(await active()).toBe(`${y}-12-02`);
+  expect(await active()).toBe(plus(1));
   await page.keyboard.press('ArrowDown');
-  expect(await active()).toBe(`${y}-12-09`);
+  expect(await active()).toBe(plus(8));
   await page.keyboard.press('ArrowUp');
-  expect(await active()).toBe(`${y}-12-02`);
+  expect(await active()).toBe(plus(1));
 
   // Mayús + flechas amplía el rango.
   await page.keyboard.press('Shift+ArrowRight');
   await page.keyboard.press('Shift+ArrowRight');
   await expect(page.locator('[role="gridcell"][aria-selected="true"]')).toHaveCount(3);
 
-  // Escape limpia; Espacio inicia (en el día 4, donde está el foco) e Intro cierra el rango en el 6.
+  // Escape limpia; Espacio inicia (en base + 3, donde está el foco) e Intro cierra el rango en base + 5.
   await page.keyboard.press('Escape');
   await expect(page.locator('[role="gridcell"][aria-selected="true"]')).toHaveCount(0);
   await page.keyboard.press('Space');
@@ -100,14 +105,14 @@ test('el calendario se maneja solo con teclado', async ({ page, request }) => {
   expect(label).toBe('Quizá');
   await page.keyboard.press('Enter');
   await expect(page.locator('.toasts')).toContainText('Guardado: 3 días como «quizá».');
-  for (const d of ['04', '05', '06']) {
-    await expect(page.locator(`[data-date="${y}-12-${d}"]`)).toHaveAttribute('aria-label', new RegExp(`^[a-záéíóú]+ ${Number(d)} de diciembre: quizá$`));
+  for (const n of [3, 4, 5]) {
+    await expect(page.locator(`[data-date="${plus(n)}"]`)).toHaveAttribute('aria-label', /^[a-záéíóú]+ \d+ de [a-z]+: quizá(;.*)?( \(hoy\))?$/);
   }
   // Lo no marcado sigue «sin indicar», nunca libre.
-  await expect(page.locator(`[data-date="${y}-12-07"]`)).toHaveAttribute('aria-label', /: sin indicar$/);
-  await expect(page.locator(`[data-date="${y}-12-02"]`)).toHaveAttribute('aria-label', /: sin indicar$/);
+  await expect(page.locator(`[data-date="${plus(6)}"]`)).toHaveAttribute('aria-label', /: sin indicar(;.*)?$/);
+  await expect(page.locator(`[data-date="${plus(1)}"]`)).toHaveAttribute('aria-label', /: sin indicar(;.*)?$/);
   // El foco es visible.
-  await page.locator(`[data-date="${y}-12-07"]`).focus();
+  await page.locator(`[data-date="${plus(6)}"]`).focus();
   const shadow = await page.evaluate(() => getComputedStyle(document.activeElement!).boxShadow);
   expect(shadow).not.toBe('none');
 });

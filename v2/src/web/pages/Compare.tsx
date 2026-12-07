@@ -439,10 +439,13 @@ function AreaCard({ area, members, status, runs, mode, score, rank, origin, ctx,
   const prov = r ? routeProvenance(r) : null;
   const closed = status.status === 'closed' || status.status === 'off_season';
   const snow = area.snow;
-  // Resumen: estado y antigüedad del parte, distancia, pistas (catálogo al planificar, abiertas ahora), coste y
+  // Resumen: estado y antigüedad del parte, distancia, km abiertos de totales, pistas (catálogo al planificar, abiertas ahora), coste y
   // puntuación. Procedencia, fechas de captura, métodos y explicaciones largas en «Ver detalles»; las advertencias que
   // cambian la lectura del dato (ruta antigua, estado desconocido, parte desactualizado, no puntúa) siguen visibles.
+  // Km abiertos del parte vigente (null sin parte vigente), visibles en el resumen en los dos contextos; al planificar
+  // se puntúa el total, así que el total sigue al lado.
   const openKm = !snow || status.status === 'unknown' ? null : snow.openKm;
+  const totalKm = snow?.totalKm ?? area.officialTotalKm;
   return (
     <li className={`area-card${closed ? ' is-closed' : ''}`}>
       <div className="area-card-head">
@@ -458,7 +461,12 @@ function AreaCard({ area, members, status, runs, mode, score, rank, origin, ctx,
         <div><dt>Distancia</dt><dd>{r?.roadKm != null ? <>{kmText(r.roadKm)}{r.durationMin != null && ` · ${Math.floor(r.durationMin / 60)} h ${r.durationMin % 60} min aprox.`}</> : `sin distancia desde ${origin}`}
           {prov?.level === 'legacy' && <span className="small text-warn"> · {prov.label}</span>}
           {r?.notes && r.source.startsWith('Geoapify') && <span className="small muted"> · {r.notes}</span>}</dd></div>
-        {ctx === 'plan' ? <div><dt>Km de pistas</dt><dd>{kmText(snow?.totalKm ?? area.officialTotalKm)}</dd></div> : <div><dt>Km abiertos</dt><dd>{openKm != null ? `${kmText(openKm)} de ${kmText(snow!.totalKm ?? area.officialTotalKm)}` : status.status === 'unknown' ? 'sin dato vigente' : 'la fuente no publica km abiertos'}
+        {ctx === 'plan'
+          ? <div><dt>Km de pistas</dt><dd data-testid={`cmp-km-${area.id}`}>{openKm != null
+            ? <><strong>{kmText(openKm)} abiertos</strong> de {kmText(totalKm)}</>
+            : <>{kmText(totalKm)} <span className="muted small">· abiertos hoy: {status.status === 'unknown' ? 'sin dato vigente' : 'la fuente no los publica'}</span></>}
+            {closed && openKm === 0 && <span className="muted small"> · 0 km abiertos no significa que no haya nieve</span>}</dd></div>
+          : <div><dt>Km abiertos</dt><dd data-testid={`cmp-km-${area.id}`}>{openKm != null ? `${kmText(openKm)} de ${kmText(totalKm)}` : status.status === 'unknown' ? 'sin dato vigente' : 'la fuente no publica km abiertos'}
           {closed && openKm === 0 && <span className="muted small"> · 0 km abiertos no significa que no haya nieve</span>}</dd></div>}
         <div><dt>{ctx === 'ahora' ? 'Pistas abiertas' : 'Número de pistas'}</dt><dd>{ctx === 'ahora'
           ? <NowRunsText now={runs.now} name={area.name} catalogTotal={runs.cat.comparableTotal ?? runs.cat.own?.total ?? null} reportDate={snow?.sourceDate} />
