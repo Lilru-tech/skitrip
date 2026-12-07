@@ -11,6 +11,8 @@ test('«Rellenar con referencias» solo completa lo vacío y dice de dónde sale
   await page.getByRole('button', { name: 'Rellenar con referencias' }).click();
   const filled = page.getByTestId('filled-refs');
   await expect(filled).toContainText('6,5 l/100 km');
+  // Sin precios guardados del combustible: lo dice en vez de inventarlo.
+  await expect(filled).toContainText('Sin precio del día');
   // Estación sintética sin peajes conocidos: 0 € con la explicación, nunca una cifra inventada.
   await expect(filled).toContainText('Peajes');
   await expect(page.getByLabel('Consumo (l/100 km)')).toHaveValue('6,5');
