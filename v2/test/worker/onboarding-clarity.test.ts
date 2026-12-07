@@ -69,7 +69,8 @@ describe('hoja antigua: resumen y pasos guiados (solo administración)', () => {
     expect(mine.days.map((d: any) => d.day)).toEqual(['2026-01-15', '2026-02-20', future]);
     const inc = (await api(marta.token, 'POST', '/api/legacy/availability/mine/incorporate', { days: ['2026-01-15', '2026-02-20', future] })).json;
     expect(inc).toMatchObject({ incorporated: 1, skippedPast: 2, skippedExisting: 0, skippedUnmapped: 0, notAssigned: 0 });
-    const cal = (await api(marta.token, 'GET', `/api/availability/me?from=2026-01-01&to=${addDays(future, 1)}`)).json.days;
+    // Rango máximo de la API: 366 días. Con una fecha fija de inicio la consulta caducaba (422) al avanzar el calendario.
+    const cal = (await api(marta.token, 'GET', `/api/availability/me?from=${addDays(future, -365)}&to=${addDays(future, 1)}`)).json.days;
     expect(cal).toEqual({ [future]: 'busy' });
     // Nada se traslada a la temporada siguiente: ni el 15/01/2027 ni el 20/02/2027.
     expect(cal['2027-01-15']).toBeUndefined();
