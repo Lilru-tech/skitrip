@@ -14,9 +14,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 9,
    "apres_score": 10,
-   "official_url": null,
+   "official_url": "https://www.grandvalira.com",
    "notes": null,
-   "legacy_id": "grandvalira"
+   "legacy_id": "grandvalira",
+   "facts": {
+    "base_m": 1710,
+    "top_m": 2640,
+    "lifts": null,
+    "snowmaking": "66 % del dominio",
+    "source": "Dossier de temporada 2025-26 de Grandvalira Resorts",
+    "source_url": "https://www.altaveu.com/uploads/s1/22/52/55/6/gvr-dossier-temporada-25-26-cat-compressed.pdf",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "pal-arinsal",
@@ -30,9 +39,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 7.5,
    "apres_score": 10,
-   "official_url": null,
+   "official_url": "https://www.palarinsal.com",
    "notes": null,
-   "legacy_id": "pal-arinsal"
+   "legacy_id": "pal-arinsal",
+   "facts": {
+    "base_m": 1550,
+    "top_m": 2560,
+    "lifts": null,
+    "snowmaking": "68 % del dominio",
+    "source": "Dossier de temporada 2025-26 de Grandvalira Resorts",
+    "source_url": "https://www.altaveu.com/uploads/s1/22/52/55/6/gvr-dossier-temporada-25-26-cat-compressed.pdf",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "ordino-arcalis",
@@ -46,9 +64,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 8,
    "apres_score": 6,
-   "official_url": null,
+   "official_url": "https://www.ordinoarcalis.com",
    "notes": null,
-   "legacy_id": "ordino-arcalis"
+   "legacy_id": "ordino-arcalis",
+   "facts": {
+    "base_m": 1940,
+    "top_m": 2625,
+    "lifts": 11,
+    "snowmaking": null,
+    "source": "snowy.es (ficha técnica, consultada en invierno 2025-26)",
+    "source_url": "https://snowy.es/nieve/ordino-arcalis",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "baqueira-beret",
@@ -62,9 +89,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 8.5,
    "apres_score": 10,
-   "official_url": null,
+   "official_url": "https://www.baqueira.es",
    "notes": "Km totales por revisar: el catálogo antiguo dice 166 km y la serie antigua de Esquiades (285 lecturas, 21/12/2025–03/10/2026) dice 173 km.",
-   "legacy_id": "baqueira-beret"
+   "legacy_id": "baqueira-beret",
+   "facts": {
+    "base_m": 1500,
+    "top_m": 2610,
+    "lifts": 36,
+    "snowmaking": "822 cañones",
+    "source": "Dossier de la neu 2025-26 (Ara Lleida, Diputació de Lleida)",
+    "source_url": "https://www.aralleida.cat/wp-content/uploads/2025/11/Dossier_neu_25_26c.pdf",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "port-aine",
@@ -78,9 +114,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 7,
    "apres_score": 4,
-   "official_url": null,
+   "official_url": "https://www.portaine.cat",
    "notes": "Km totales por revisar: el catálogo antiguo dice 32 km y la serie antigua de Esquiades (285 lecturas) dice 27 km.",
-   "legacy_id": "port-aine"
+   "legacy_id": "port-aine",
+   "facts": {
+    "base_m": 1650,
+    "top_m": 2440,
+    "lifts": 8,
+    "snowmaking": "137 cañones",
+    "source": "Dossier de la neu 2025-26 (Ara Lleida, Diputació de Lleida)",
+    "source_url": "https://www.aralleida.cat/wp-content/uploads/2025/11/Dossier_neu_25_26c.pdf",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "espot-esqui",
@@ -94,9 +139,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 7.5,
    "apres_score": 3,
-   "official_url": null,
+   "official_url": "https://www.espotesqui.cat",
    "notes": null,
-   "legacy_id": "espot-esqui"
+   "legacy_id": "espot-esqui",
+   "facts": {
+    "base_m": 1500,
+    "top_m": 2500,
+    "lifts": 5,
+    "snowmaking": "164 cañones",
+    "source": "Dossier de la neu 2025-26 (Ara Lleida, Diputació de Lleida)",
+    "source_url": "https://www.aralleida.cat/wp-content/uploads/2025/11/Dossier_neu_25_26c.pdf",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "boi-taull",
@@ -110,9 +164,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 7.5,
    "apres_score": 0,
-   "official_url": null,
+   "official_url": "https://www.boitaull.cat",
    "notes": null,
-   "legacy_id": "boi-taull"
+   "legacy_id": "boi-taull",
+   "facts": {
+    "base_m": 2040,
+    "top_m": 2751,
+    "lifts": 10,
+    "snowmaking": "166 cañones",
+    "source": "Dossier de la neu 2025-26 (Ara Lleida, Diputació de Lleida)",
+    "source_url": "https://www.aralleida.cat/wp-content/uploads/2025/11/Dossier_neu_25_26c.pdf",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "port-del-comte",
@@ -126,9 +189,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 6.5,
    "apres_score": 0,
-   "official_url": null,
+   "official_url": "https://www.portdelcomte.net",
    "notes": "Km totales por revisar: el catálogo antiguo dice 50 km y la serie antigua de Esquiades, 42 km (277 lecturas) o 40 km (6). La web oficial no publica km totales (31 pistas).",
-   "legacy_id": "port-del-comte"
+   "legacy_id": "port-del-comte",
+   "facts": {
+    "base_m": 1700,
+    "top_m": 2400,
+    "lifts": 17,
+    "snowmaking": "283 cañones",
+    "source": "Dossier de la neu 2025-26 (Ara Lleida, Diputació de Lleida)",
+    "source_url": "https://www.aralleida.cat/wp-content/uploads/2025/11/Dossier_neu_25_26c.pdf",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "vall-de-nuria",
@@ -142,9 +214,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 7,
    "apres_score": 1,
-   "official_url": null,
+   "official_url": "https://www.valldenuria.cat",
    "notes": null,
-   "legacy_id": "vall-de-nuria"
+   "legacy_id": "vall-de-nuria",
+   "facts": {
+    "base_m": 1964,
+    "top_m": 2252,
+    "lifts": null,
+    "snowmaking": "90 cañones, 6,6 km",
+    "source": "Manual de vendes Hivern 2025 de FGC Turisme",
+    "source_url": "https://parcastronomic.cat/wp-content/uploads/2026/04/FGC_Manual-Vendes-Hivern25_CAT_V10_compressed_compressed-comprimido-1.pdf",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "cerler",
@@ -158,9 +239,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 8,
    "apres_score": 8,
-   "official_url": null,
+   "official_url": "https://www.aramon.com/cerler",
    "notes": null,
-   "legacy_id": "cerler"
+   "legacy_id": "cerler",
+   "facts": {
+    "base_m": 1500,
+    "top_m": 2650,
+    "lifts": null,
+    "snowmaking": null,
+    "source": "Wikipedia (ficha de la estación; dato general, puede no estar al día)",
+    "source_url": "https://en.wikipedia.org/wiki/Cerler",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "valdelinares",
@@ -174,9 +264,10 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 7,
    "apres_score": 4,
-   "official_url": null,
+   "official_url": "https://www.aramon.com/valdelinares",
    "notes": null,
-   "legacy_id": "valdelinares"
+   "legacy_id": "valdelinares",
+   "facts": null
   },
   {
    "id": "javalambre",
@@ -190,9 +281,10 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 6.5,
    "apres_score": 3,
-   "official_url": null,
+   "official_url": "https://www.aramon.com/javalambre",
    "notes": null,
-   "legacy_id": "javalambre"
+   "legacy_id": "javalambre",
+   "facts": null
   },
   {
    "id": "font-romeu-pyrenees-2000",
@@ -206,9 +298,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 7.5,
    "apres_score": 6,
-   "official_url": null,
+   "official_url": "https://www.altiservice.com",
    "notes": null,
-   "legacy_id": "font-romeu-pyrenees-2000"
+   "legacy_id": "font-romeu-pyrenees-2000",
+   "facts": {
+    "base_m": 1712,
+    "top_m": 2213,
+    "lifts": 23,
+    "snowmaking": "500 cañones",
+    "source": "Fiche de l'Office de tourisme d'Occitanie",
+    "source_url": "https://www.tourisme-occitanie.com/fr/fiche/equipement/espace-de-ski-font-romeu-pyrenees-2000-altiservice-font-romeu-odeillo-via_TFOLOILAR066FS000BL",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "les-angles",
@@ -222,9 +323,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 7.5,
    "apres_score": 6,
-   "official_url": null,
+   "official_url": "https://www.lesangles.com",
    "notes": null,
-   "legacy_id": "les-angles"
+   "legacy_id": "les-angles",
+   "facts": {
+    "base_m": 1600,
+    "top_m": 2400,
+    "lifts": null,
+    "snowmaking": "más de 350 cañones",
+    "source": "Fiche de l'Office de tourisme d'Occitanie",
+    "source_url": "https://www.tourisme-occitanie.com/fr/fiche/equipement/station-de-ski-les-angles-les-angles_TFOLOILAR066FS00066/",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "ax-3-domaines",
@@ -238,9 +348,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 7.5,
    "apres_score": 6,
-   "official_url": null,
+   "official_url": "https://www.ax-ski.com",
    "notes": null,
-   "legacy_id": "ax-3-domaines"
+   "legacy_id": "ax-3-domaines",
+   "facts": {
+    "base_m": 1400,
+    "top_m": 2400,
+    "lifts": null,
+    "snowmaking": null,
+    "source": "Wikipedia (ficha de la estación; dato general, puede no estar al día)",
+    "source_url": "https://en.wikipedia.org/wiki/Ax_3_Domaines",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "alp-2500",
@@ -256,7 +375,8 @@
    "apres_score": 10,
    "official_url": null,
    "notes": "Dominio conjunto. El histórico legacy «alp-2500» con total 71 km corresponde en realidad a La Molina.",
-   "legacy_id": "alp-2500"
+   "legacy_id": "alp-2500",
+   "facts": null
   },
   {
    "id": "la-molina",
@@ -270,9 +390,18 @@
    "total_km_source": "Esquiades estado-pistas (serie legacy, sin verificar en fuente oficial)",
    "vibe_score": null,
    "apres_score": null,
-   "official_url": null,
+   "official_url": "https://www.lamolina.cat",
    "notes": "Coordenadas aproximadas, pendientes de comprobar.",
-   "legacy_id": null
+   "legacy_id": null,
+   "facts": {
+    "base_m": 1667,
+    "top_m": 2537,
+    "lifts": null,
+    "snowmaking": null,
+    "source": "Manual de vendes Hivern 2025 de FGC Turisme",
+    "source_url": "https://parcastronomic.cat/wp-content/uploads/2026/04/FGC_Manual-Vendes-Hivern25_CAT_V10_compressed_compressed-comprimido-1.pdf",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "masella",
@@ -286,9 +415,10 @@
    "total_km_source": null,
    "vibe_score": null,
    "apres_score": null,
-   "official_url": null,
+   "official_url": "https://www.masella.com",
    "notes": "Total de km pendiente de fuente oficial. Coordenadas aproximadas.",
-   "legacy_id": null
+   "legacy_id": null,
+   "facts": null
   },
   {
    "id": "formigal-panticosa",
@@ -302,9 +432,10 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 8,
    "apres_score": 10,
-   "official_url": null,
+   "official_url": "https://www.aramon.com/formigal-panticosa",
    "notes": "Dominio conjunto (forfait común). Las cifras legacy son del conjunto. Coordenadas: aparcamiento de Formigal-Sextas (skiresort.com, acceso en coche); el punto anterior (42.744, 0.055) estaba a unos 30 km, en el valle de Tena oriental, y alargaba las rutas.",
-   "legacy_id": "formigal-panticosa"
+   "legacy_id": "formigal-panticosa",
+   "facts": null
   },
   {
    "id": "formigal",
@@ -318,9 +449,18 @@
    "total_km_source": null,
    "vibe_score": null,
    "apres_score": null,
-   "official_url": null,
+   "official_url": "https://www.aramon.com/formigal-panticosa",
    "notes": "Total pendiente de fuente oficial. Coordenadas aproximadas.",
-   "legacy_id": null
+   "legacy_id": null,
+   "facts": {
+    "base_m": 1500,
+    "top_m": 2250,
+    "lifts": null,
+    "snowmaking": null,
+    "source": "Wikipedia (ficha de la estación; dato general, puede no estar al día)",
+    "source_url": "https://en.wikipedia.org/wiki/Formigal",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "panticosa",
@@ -334,9 +474,10 @@
    "total_km_source": null,
    "vibe_score": null,
    "apres_score": null,
-   "official_url": null,
+   "official_url": "https://www.aramon.com/formigal-panticosa",
    "notes": "Total pendiente de fuente oficial. Coordenadas aproximadas.",
-   "legacy_id": null
+   "legacy_id": null,
+   "facts": null
   },
   {
    "id": "astun-candanchu",
@@ -352,7 +493,8 @@
    "apres_score": null,
    "official_url": null,
    "notes": "Serie conjunta de 101 km. No se replica en los miembros.",
-   "legacy_id": null
+   "legacy_id": null,
+   "facts": null
   },
   {
    "id": "astun",
@@ -366,9 +508,18 @@
    "total_km_source": "catálogo legacy (sin verificar)",
    "vibe_score": 7.5,
    "apres_score": 6,
-   "official_url": null,
+   "official_url": "https://www.astun.com",
    "notes": "Km totales por revisar: 50 km del catálogo antiguo, sin fuente actual que los confirme. El histórico legacy «astun» (101 km) es la serie conjunta. Longitud legacy corregida de 0.50366 a -0.50366 (error de signo: situaba Astún a 85 km de Candanchú).",
-   "legacy_id": "astun"
+   "legacy_id": "astun",
+   "facts": {
+    "base_m": 1700,
+    "top_m": 2300,
+    "lifts": null,
+    "snowmaking": null,
+    "source": "Wikipedia (ficha de la estación; dato general, puede no estar al día)",
+    "source_url": "https://en.wikipedia.org/wiki/Astún",
+    "checked_on": "2026-12-07"
+   }
   },
   {
    "id": "candanchu",
@@ -382,9 +533,93 @@
    "total_km_source": null,
    "vibe_score": 7,
    "apres_score": 5,
-   "official_url": null,
+   "official_url": "https://www.candanchu.com",
    "notes": "El catálogo legacy le asignaba 101 km, que es el total conjunto con Astún.",
-   "legacy_id": "candanchu"
+   "legacy_id": "candanchu",
+   "facts": {
+    "base_m": 1500,
+    "top_m": 2400,
+    "lifts": null,
+    "snowmaking": null,
+    "source": "Wikipedia (ficha de la estación; dato general, puede no estar al día)",
+    "source_url": "https://en.wikipedia.org/wiki/Candanchú",
+    "checked_on": "2026-12-07"
+   }
+  },
+  {
+   "id": "vallter-2000",
+   "name": "Vallter 2000",
+   "kind": "resort",
+   "country": "ES",
+   "region": "Cataluña",
+   "lat": 42.4253,
+   "lon": 2.2655,
+   "official_total_km": 13.9,
+   "total_km_source": "Fitxa tècnica Vallter 2025-26 (FGC), consultada el 07/12/2026",
+   "vibe_score": null,
+   "apres_score": null,
+   "official_url": "https://www.vallter.cat",
+   "notes": null,
+   "legacy_id": null,
+   "facts": {
+    "base_m": 2000,
+    "top_m": 2535,
+    "lifts": 10,
+    "snowmaking": "115 cañones, 7,94 km (65 % del dominio)",
+    "source": "Fitxa tècnica Vallter 2025-26 (FGC)",
+    "source_url": "https://pirineu365.cat/wp-content/uploads/2025/10/Fitxa-Tecnica_Vallter-25-26_V2.docx.pdf",
+    "checked_on": "2026-12-07"
+   }
+  },
+  {
+   "id": "porte-puymorens",
+   "name": "Porté-Puymorens",
+   "kind": "resort",
+   "country": "FR",
+   "region": "Pyrénées-Orientales",
+   "lat": 42.548218,
+   "lon": 1.830532,
+   "official_total_km": 50,
+   "total_km_source": "Office de tourisme d'Occitanie, consultado el 07/12/2026",
+   "vibe_score": null,
+   "apres_score": null,
+   "official_url": "https://www.trio-pyrenees.com",
+   "notes": null,
+   "legacy_id": null,
+   "facts": {
+    "base_m": 1600,
+    "top_m": 2500,
+    "lifts": 10,
+    "snowmaking": null,
+    "source": "Fiche de l'Office de tourisme d'Occitanie",
+    "source_url": "https://www.tourisme-occitanie.com/station-de-ski-de-porte-puymorens/porte-puymorens",
+    "checked_on": "2026-12-07"
+   }
+  },
+  {
+   "id": "cambre-daze",
+   "name": "Cambre d'Aze",
+   "kind": "resort",
+   "country": "FR",
+   "region": "Pyrénées-Orientales",
+   "lat": 42.484661,
+   "lon": 2.118623,
+   "official_total_km": 22,
+   "total_km_source": "Office de tourisme d'Occitanie, consultado el 07/12/2026",
+   "vibe_score": null,
+   "apres_score": null,
+   "official_url": "https://www.trio-pyrenees.com/cambre-aze",
+   "notes": null,
+   "legacy_id": null,
+   "facts": {
+    "base_m": 1640,
+    "top_m": 2400,
+    "lifts": null,
+    "snowmaking": null,
+    "source": "Fiche de l'Office de tourisme d'Occitanie",
+    "source_url": "https://www.tourisme-occitanie.com/station-de-ski-cambre-d-aze/st-pierre-dels-forcats",
+    "checked_on": "2026-12-07"
+   }
   }
  ],
  "links": [
@@ -780,6 +1015,60 @@
    "duration_min": 164,
    "source": "OSRM (OpenStreetMap), router.project-osrm.org",
    "checked_on": "2026-10-01"
+  },
+  {
+   "origin": "tarragona",
+   "area": "vallter-2000",
+   "access_name": "(punto de la estación en el catálogo)",
+   "road_km": 240,
+   "duration_min": 198,
+   "source": "OSRM (OpenStreetMap), router.project-osrm.org",
+   "checked_on": "2026-12-07"
+  },
+  {
+   "origin": "sabadell",
+   "area": "vallter-2000",
+   "access_name": "(punto de la estación en el catálogo)",
+   "road_km": 143,
+   "duration_min": 142,
+   "source": "OSRM (OpenStreetMap), router.project-osrm.org",
+   "checked_on": "2026-12-07"
+  },
+  {
+   "origin": "tarragona",
+   "area": "porte-puymorens",
+   "access_name": "(punto de la estación en el catálogo)",
+   "road_km": 231,
+   "duration_min": 183,
+   "source": "OSRM (OpenStreetMap), router.project-osrm.org",
+   "checked_on": "2026-12-07"
+  },
+  {
+   "origin": "sabadell",
+   "area": "porte-puymorens",
+   "access_name": "(punto de la estación en el catálogo)",
+   "road_km": 155,
+   "duration_min": 128,
+   "source": "OSRM (OpenStreetMap), router.project-osrm.org",
+   "checked_on": "2026-12-07"
+  },
+  {
+   "origin": "tarragona",
+   "area": "cambre-daze",
+   "access_name": "(punto de la estación en el catálogo)",
+   "road_km": 234,
+   "duration_min": 187,
+   "source": "OSRM (OpenStreetMap), router.project-osrm.org",
+   "checked_on": "2026-12-07"
+  },
+  {
+   "origin": "sabadell",
+   "area": "cambre-daze",
+   "access_name": "(punto de la estación en el catálogo)",
+   "road_km": 158,
+   "duration_min": 132,
+   "source": "OSRM (OpenStreetMap), router.project-osrm.org",
+   "checked_on": "2026-12-07"
   }
  ],
  "sources": [
@@ -1939,6 +2228,80 @@
    "limitations": "Aramón, dominio Formigal-Panticosa (no se separan las estaciones: la página no lo hace). Texto real del 01/10/2026: «Emitido a las 15:46 h del 5 de abril de 2026», temporada finalizada. Cifras de temporada pendientes de verificar en invierno.",
    "adapter": "aramon-official",
    "aliases": null
+  },
+  {
+   "id": "esquiades-status-vallter-2000",
+   "area": "vallter-2000",
+   "scope": "vallter-2000",
+   "kind": "snow",
+   "provider": "esquiades",
+   "url": "https://www.esquiades.com/informacion-interes/estado-pistas/",
+   "method": "playwright",
+   "fields": [
+    "open_km",
+    "total_km",
+    "open_runs",
+    "total_runs",
+    "op_status"
+   ],
+   "priority": 50,
+   "status": "unverified",
+   "checked_on": "2026-12-07",
+   "limitations": "Agregador; coincidencia exacta de nombre, alias en orden de prioridad. Estación añadida el 07/12/2026: sin captura validada todavía; si el agregador no la publica, queda «sin dato».",
+   "adapter": "esquiades-status",
+   "aliases": [
+    "vallter 2000",
+    "vallter"
+   ]
+  },
+  {
+   "id": "esquiades-status-porte-puymorens",
+   "area": "porte-puymorens",
+   "scope": "porte-puymorens",
+   "kind": "snow",
+   "provider": "esquiades",
+   "url": "https://www.esquiades.com/informacion-interes/estado-pistas/",
+   "method": "playwright",
+   "fields": [
+    "open_km",
+    "total_km",
+    "open_runs",
+    "total_runs",
+    "op_status"
+   ],
+   "priority": 50,
+   "status": "unverified",
+   "checked_on": "2026-12-07",
+   "limitations": "Agregador; coincidencia exacta de nombre, alias en orden de prioridad. Estación añadida el 07/12/2026: sin captura validada todavía; si el agregador no la publica, queda «sin dato».",
+   "adapter": "esquiades-status",
+   "aliases": [
+    "porte puymorens"
+   ]
+  },
+  {
+   "id": "esquiades-status-cambre-daze",
+   "area": "cambre-daze",
+   "scope": "cambre-daze",
+   "kind": "snow",
+   "provider": "esquiades",
+   "url": "https://www.esquiades.com/informacion-interes/estado-pistas/",
+   "method": "playwright",
+   "fields": [
+    "open_km",
+    "total_km",
+    "open_runs",
+    "total_runs",
+    "op_status"
+   ],
+   "priority": 50,
+   "status": "unverified",
+   "checked_on": "2026-12-07",
+   "limitations": "Agregador; coincidencia exacta de nombre, alias en orden de prioridad. Estación añadida el 07/12/2026: sin captura validada todavía; si el agregador no la publica, queda «sin dato».",
+   "adapter": "esquiades-status",
+   "aliases": [
+    "cambre d aze",
+    "cambre d'aze"
+   ]
   }
  ],
  "run_catalog": [
@@ -2325,6 +2688,54 @@
    "source_url": "https://www.javalambre.com/",
    "map_url": null,
    "limitations": "Sin dato: el robots.txt de la web de Aramón no permite la lectura con la herramienta de consulta usada. Pendiente de comprobación manual."
+  },
+  {
+   "basis": "aggregate",
+   "comparable": false,
+   "season": null,
+   "source_date": null,
+   "checked_on": "2026-12-07",
+   "map_url": null,
+   "area": "vallter-2000",
+   "total": null,
+   "green": null,
+   "blue": null,
+   "red": null,
+   "black": null,
+   "source_url": "https://pirineu365.cat/wp-content/uploads/2025/10/Fitxa-Tecnica_Vallter-25-26_V2.docx.pdf",
+   "limitations": "Sin dato: la fitxa tècnica 2025-26 da 14 pistas en total (con la Esquirol) pero sus colores suman 13 (3 verdes, 4 azules, 6 rojas); no se puntúa hasta que cuadre."
+  },
+  {
+   "basis": "aggregate",
+   "comparable": false,
+   "season": null,
+   "source_date": null,
+   "checked_on": "2026-12-07",
+   "map_url": null,
+   "area": "porte-puymorens",
+   "total": null,
+   "green": null,
+   "blue": null,
+   "red": null,
+   "black": null,
+   "source_url": "https://www.tourisme-occitanie.com/station-de-ski-de-porte-puymorens/porte-puymorens",
+   "limitations": "Sin dato: la ficha de turismo dice «32 pistes de descente» sin desglose ni listado oficial comprobado."
+  },
+  {
+   "basis": "aggregate",
+   "comparable": false,
+   "season": null,
+   "source_date": null,
+   "checked_on": "2026-12-07",
+   "map_url": null,
+   "area": "cambre-daze",
+   "total": null,
+   "green": null,
+   "blue": null,
+   "red": null,
+   "black": null,
+   "source_url": "https://www.tourisme-occitanie.com/station-de-ski-cambre-d-aze/st-pierre-dels-forcats",
+   "limitations": "Sin dato: la ficha de turismo dice «23 pistes balisées» sin desglose ni listado oficial comprobado."
   }
  ],
  "legacy_scope_rules": {
@@ -2365,5 +2776,40 @@
   "font-romeu-pyrenees-2000": 32,
   "les-angles": 32,
   "ax-3-domaines": 32
- }
+ },
+ "access_points": [
+  {
+   "area": "vallter-2000",
+   "name": "Vallter 2000, estación (punto aproximado)",
+   "lat": 42.4253,
+   "lon": 2.2655,
+   "mode": "car",
+   "note": "Se llega por la carretera GIV-5264 desde Setcases; el punto es la estación, sin aparcamiento concreto confirmado.",
+   "source": "https://pirineu365.cat/wp-content/uploads/2025/10/Fitxa-Tecnica_Vallter-25-26_V2.docx.pdf",
+   "confidence": "approximate",
+   "checked_on": "2026-12-07"
+  },
+  {
+   "area": "porte-puymorens",
+   "name": "Porté-Puymorens, estación",
+   "lat": 42.548218,
+   "lon": 1.830532,
+   "mode": "car",
+   "note": null,
+   "source": "https://www.tourisme-occitanie.com/station-de-ski-de-porte-puymorens/porte-puymorens",
+   "confidence": "single_source",
+   "checked_on": "2026-12-07"
+  },
+  {
+   "area": "cambre-daze",
+   "name": "Cambre d'Aze, estación (Saint-Pierre-dels-Forcats)",
+   "lat": 42.484661,
+   "lon": 2.118623,
+   "mode": "car",
+   "note": null,
+   "source": "https://www.tourisme-occitanie.com/station-de-ski-cambre-d-aze/st-pierre-dels-forcats",
+   "confidence": "single_source",
+   "checked_on": "2026-12-07"
+  }
+ ]
 }

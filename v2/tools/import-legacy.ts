@@ -45,13 +45,14 @@ const cents = (eur: unknown) => (typeof eur === 'number' && Number.isFinite(eur)
 const sha = (s: string) => createHash('sha256').update(s).digest('hex');
 
 type Catalog = {
-  areas: { id: string; name: string; kind: string; country: string; region: string; lat: number; lon: number; official_total_km: number | null; total_km_source: string | null; vibe_score: number | null; apres_score: number | null; official_url: string | null; notes: string | null; legacy_id: string | null }[];
+  areas: { id: string; name: string; kind: string; country: string; region: string; lat: number; lon: number; official_total_km: number | null; total_km_source: string | null; vibe_score: number | null; apres_score: number | null; official_url: string | null; notes: string | null; legacy_id: string | null; facts?: Record<string, unknown> | null }[];
   links: { parent: string; child: string; relation: string }[];
   origins: { id: string; name: string; lat: number; lon: number }[];
   routes: { origin: string; area: string; access_name: string; road_km: number | null; duration_min: number | null; source: string; checked_on: string | null; notes?: string | null }[];
   sources: { id: string; area: string; scope: string; kind: string; provider: string; url: string; method: string; fields: string[]; priority: number; status: string; checked_on: string | null; limitations: string; adapter: string | null; aliases: string[] | null }[];
   legacy_scope_rules: { snow: Record<string, Record<string, string>>; hotel: Record<string, string> };
   run_catalog: RunCatalogJson[];
+  access_points?: { area: string; name: string; lat: number; lon: number; mode: string; note: string | null; source: string; confidence: string; checked_on: string }[];
 };
 const catalog: Catalog = JSON.parse(readFileSync(path.join(V2, 'data/catalog.json'), 'utf8'));
 const areaById = new Map(catalog.areas.map((a) => [a.id, a]));
@@ -62,14 +63,18 @@ const bump = (k: string, n = 1) => (report.anomalies[k] = (report.anomalies[k] ?
 
 // ---------- Catálogo curado ----------
 for (const a of catalog.areas) {
-  sql.push(`INSERT INTO areas (id, name, kind, country, region, lat, lon, official_total_km, total_km_source, official_url, vibe_score, apres_score, notes)
-VALUES (${[a.id, a.name, a.kind, a.country, a.region, a.lat, a.lon, a.official_total_km, a.total_km_source, a.official_url, a.vibe_score, a.apres_score, a.notes].map(q).join(', ')})
+  sql.push(`INSERT INTO areas (id, name, kind, country, region, lat, lon, official_total_km, total_km_source, official_url, vibe_score, apres_score, notes, facts_json)
+VALUES (${[a.id, a.name, a.kind, a.country, a.region, a.lat, a.lon, a.official_total_km, a.total_km_source, a.official_url, a.vibe_score, a.apres_score, a.notes, a.facts ? JSON.stringify(a.facts) : null].map(q).join(', ')})
 ON CONFLICT (id) DO UPDATE SET name = excluded.name, kind = excluded.kind, country = excluded.country, region = excluded.region, lat = excluded.lat, lon = excluded.lon,
   official_total_km = excluded.official_total_km, total_km_source = excluded.total_km_source, official_url = excluded.official_url, vibe_score = excluded.vibe_score,
-  apres_score = excluded.apres_score, notes = excluded.notes;`);
+  apres_score = excluded.apres_score, notes = excluded.notes, facts_json = excluded.facts_json;`);
   if (a.legacy_id) sql.push(`INSERT OR IGNORE INTO legacy_id_map (legacy_kind, legacy_id, new_kind, new_id) VALUES ('resort', ${q(a.legacy_id)}, 'area', ${q(a.id)});`);
 }
 for (const l of catalog.links) sql.push(`INSERT OR IGNORE INTO area_links (parent_id, child_id, relation) VALUES (${q(l.parent)}, ${q(l.child)}, ${q(l.relation)});`);
+// Puntos de llegada de las estaciones añadidas después de la migración 0017 (que solo cubre las de entonces). No pisa
+// los que ya existan: se corrigen con una migración, como el de Port Ainé (0019).
+for (const x of catalog.access_points ?? []) sql.push(`INSERT OR IGNORE INTO area_access (area_id, name, lat, lon, mode, note, source, confidence, checked_on)
+VALUES (${[x.area, x.name, x.lat, x.lon, x.mode, x.note, x.source, x.confidence, x.checked_on].map(q).join(', ')});`);
 for (const o of catalog.origins) sql.push(`INSERT INTO origins (id, name, lat, lon) VALUES (${[o.id, o.name, o.lat, o.lon].map(q).join(', ')}) ON CONFLICT (id) DO UPDATE SET name = excluded.name, lat = excluded.lat, lon = excluded.lon;`);
 
 // Catálogo de pistas (revisado a mano, con fuente y fechas). Un error de revisión para la importación; el catálogo

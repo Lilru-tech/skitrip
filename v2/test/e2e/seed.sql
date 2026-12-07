@@ -102,3 +102,6 @@ INSERT INTO area_runs (area_id, total, green, blue, red, black, basis, comparabl
   ('e2e-cerrada', 25, 5, 8, 8, 4, 'individual', 1, NULL, '2026-10-01', '2026-10-19', 'https://example.invalid/epsilon-listado', NULL, NULL),
   ('e2e-lejana', 120, 30, 40, 30, 20, 'aggregate', 1, NULL, NULL, '2026-10-19', 'https://example.invalid/gamma-ficha', NULL, NULL);
 UPDATE snow_observations SET open_runs = 52, total_runs = 70, open_runs_by_colour = '{"green":15,"blue":18,"red":14,"black":5}', total_runs_by_colour = '{"green":18,"blue":22,"red":20,"black":10}' WHERE id = 'e2e-s1';
+
+-- Ficha: datos fijos con fuente (Alfa Norte) y sin ellos (el resto), y web oficial sintética.
+UPDATE areas SET official_url = 'https://example.invalid/alfa-norte', facts_json = '{"base_m":1700,"top_m":2450,"lifts":12,"snowmaking":null,"source":"Fuente sintética","source_url":"https://example.invalid/fuente","checked_on":"2026-12-07"}' WHERE id = 'e2e-alfa-norte';
