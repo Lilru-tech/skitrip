@@ -1,0 +1,46 @@
+# SkiTrip v2 · precio del combustible (Ministerio para la Transición Ecológica, servicio REST público). Cada día y a mano:
+# descarga los precios de Tarragona y Barcelona (2 peticiones), calcula la media y la envía a la ingesta del Worker
+# (SKITRIP_INGEST_TOKEN). En un pull request que toca el recolector solo simula (sin credenciales) y deja el resultado
+# en el registro. Si la descarga es rara, no envía nada.
+name: v2 · combustible
+on:
+  schedule:
+    - cron: '20 9 * * *'   # 09:20 UTC, cuando el Ministerio ya ha publicado los precios del día
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Solo descargar y calcular (no envía)'
+        type: boolean
+        required: false
+        default: false
+  pull_request:
+    paths: ['v2/tools/fuel-sync.ts', 'v2/src/core/fuel.ts', '.github/workflows/v2-fuel.yml']
+permissions:
+  contents: read
+concurrency:
+  group: v2-fuel-${{ github.event_name }}
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+        working-directory: v2
+    env:
+      SKITRIP_API_URL: ${{ github.event_name != 'pull_request' && (vars.VITE_API_BASE_URL || secrets.SKITRIP_API_URL) || '' }}
+      SKITRIP_INGEST_TOKEN: ${{ github.event_name != 'pull_request' && secrets.SKITRIP_INGEST_TOKEN || '' }}
+      DRY_RUN: ${{ github.event_name == 'pull_request' || inputs.dry_run || false }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - run: npm ci
+      - run: |
+          args=()
+          if [ "$DRY_RUN" = "true" ]; then args+=(--dry-run); fi
+          npx tsx tools/fuel-sync.ts "${args[@]}"

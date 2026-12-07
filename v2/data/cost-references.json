@@ -1,0 +1,56 @@
+{
+  "note": "Precios de referencia para rellenar el presupuesto con un clic. Son orientativos: cada viaje decide si los usa y siempre se pueden cambiar. Fuente y fecha en cada uno; sin fuente fiable no hay referencia.",
+  "checkedOn": "2026-12-07",
+  "sources": {
+    "prensahotelera": { "label": "Prensa Hotelera, «Precio del forfait de esquí en España 2026-2027 por estación» (26/11/2026)", "url": "https://prensahotelera.com/precio-del-forfait-de-esqui-en-espana-2026-2027-por-estacion" },
+    "caranva-andorra": { "label": "Caranva, «Forfait Andorra 2026/27» (act. 12/11/2026); precio dinámico, sube cerca de la fecha", "url": "https://www.caranvasports.com/blogs/esqui/forfait-andorra-2026-27-grandvalira-pal-arinsal-ordino-arcalis" },
+    "nevasport-baqueira": { "label": "Nevasport, tarifa de 2025-26 (15/10/2025); la de 2026-27 no estaba publicada en las fuentes consultadas", "url": "https://www.nevasport.com/noticias/art/69396/baqueira-supera-la-barrera-de-los-70-euros-por-su-forfait-de-esqui/" },
+    "onthesnow": { "label": "OnTheSnow, precio de adulto entre semana publicado para 2026-27 (sin fecha exacta; en fin de semana puede ser mayor)", "url": "https://www.onthesnow.co.uk/spain/skipass" },
+    "caranva-rental": { "label": "Caranva, «Precio del alquiler de esquís 2026/27» (consultado el 09/10/2026); equipo completo de adulto, precio desde", "url": "https://www.caranvasports.es/pages/precio-alquiler-esquis-2026-2027" },
+    "cadi": { "label": "Nació Digital, peaje del túnel del Cadí 2026 (14,56 € por paso, turismo)", "url": "https://naciodigital.cat/bergueda/societat/el-peatge-del-tunel-del-cadi-sencarira-un-282-el-2026.html" }
+  },
+  "forfait": {
+    "grandvalira": { "cents": 6900, "source": "caranva-andorra" },
+    "baqueira-beret": { "cents": 7150, "source": "nevasport-baqueira" },
+    "la-molina": { "cents": 4900, "source": "prensahotelera", "detail": "compra online; en taquilla 3 € más" },
+    "masella": { "cents": 5600, "source": "prensahotelera", "detail": "taquilla; online 53 €" },
+    "astun-candanchu": { "cents": 5950, "source": "prensahotelera", "detail": "taquilla" },
+    "astun": { "cents": 5950, "source": "prensahotelera", "detail": "taquilla" },
+    "candanchu": { "cents": 5950, "source": "prensahotelera", "detail": "taquilla, forfait conjunto con Astún" },
+    "boi-taull": { "cents": 4900, "source": "onthesnow" },
+    "espot-esqui": { "cents": 3200, "source": "onthesnow" },
+    "port-aine": { "cents": 3200, "source": "onthesnow" },
+    "port-del-comte": { "cents": 3500, "source": "onthesnow" },
+    "vall-de-nuria": { "cents": 1995, "source": "onthesnow" },
+    "cerler": { "cents": 5600, "source": "onthesnow" },
+    "formigal": { "cents": 5980, "source": "onthesnow" },
+    "formigal-panticosa": { "cents": 5980, "source": "onthesnow", "detail": "precio de Formigal" },
+    "panticosa": { "cents": 5030, "source": "onthesnow" }
+  },
+  "rental": {
+    "grandvalira": { "cents": 2300, "source": "caranva-rental", "detail": "desde, en Encamp o El Tarter" },
+    "pal-arinsal": { "cents": 2457, "source": "caranva-rental" },
+    "ordino-arcalis": { "cents": 2350, "source": "caranva-rental" },
+    "baqueira-beret": { "cents": 2100, "source": "caranva-rental" },
+    "alp-2500": { "cents": 2350, "source": "caranva-rental" },
+    "masella": { "cents": 2350, "source": "caranva-rental" },
+    "la-molina": { "cents": 2700, "source": "caranva-rental" },
+    "cerler": { "cents": 2400, "source": "caranva-rental" },
+    "formigal-panticosa": { "cents": 2500, "source": "caranva-rental" },
+    "formigal": { "cents": 2500, "source": "caranva-rental" },
+    "panticosa": { "cents": 2500, "source": "caranva-rental" },
+    "astun-candanchu": { "cents": 2600, "source": "caranva-rental", "detail": "Astún; en Candanchú 28 €" },
+    "astun": { "cents": 2600, "source": "caranva-rental" },
+    "candanchu": { "cents": 2800, "source": "caranva-rental" },
+    "vall-de-nuria": { "cents": 2977, "source": "caranva-rental" },
+    "valdelinares": { "cents": 1850, "source": "caranva-rental" }
+  },
+  "tolls": {
+    "note": "Desde Tarragona y Sabadell las autopistas AP-7 y AP-2 no tienen peaje desde 2020-2021. Si vuestra ruta no pasa por ningún peaje, poned 0.",
+    "byArea": {
+      "alp-2500": { "cents": 2912, "source": "cadi", "detail": "solo si pasáis por el túnel del Cadí (ida y vuelta: 2 × 14,56 €)" },
+      "la-molina": { "cents": 2912, "source": "cadi", "detail": "solo si pasáis por el túnel del Cadí (ida y vuelta: 2 × 14,56 €)" },
+      "masella": { "cents": 2912, "source": "cadi", "detail": "solo si pasáis por el túnel del Cadí (ida y vuelta: 2 × 14,56 €)" }
+    }
+  }
+}
