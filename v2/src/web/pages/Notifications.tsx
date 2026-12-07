@@ -128,7 +128,7 @@ export function NotificationsPage() {
           <button type="button" className="btn btn-secondary" disabled={busy != null} onClick={() => void markRead(unreadIds)}>Marcar todos como leídos</button>
         )}
       </div>
-      <p className="lead-s">Avisos dentro de SkiTrip: solicitudes de amistad, invitaciones a viajes y cambios de al menos un 3 % en el precio de ofertas que sigues. No se envían correos ni notificaciones del navegador.</p>
+      <p className="lead-s">Solicitudes de amistad, invitaciones a viajes, fechas propuestas para votar, nevadas previstas en el destino de un viaje próximo y cambios de al menos un 3 % en el precio de ofertas que sigues. No se envían correos. Para que te lleguen al móvil o al ordenador aunque no tengas SkiTrip abierta, <Link to="/perfil">actívalos en tu perfil</Link> (en iPhone, primero añade SkiTrip a la pantalla de inicio).</p>
       {r.loading && !r.data && <Loading />}
       {r.error && !r.data && <ErrorState message={r.error} onRetry={r.reload} />}
       {r.data && (r.data.notifications.length === 0 ? (

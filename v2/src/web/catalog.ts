@@ -51,7 +51,7 @@ export interface AreaRoute extends Route { originId: string; originName: string 
 export interface LegacyComment { id: string; body: string; legacyAuthorName: string | null; dateText: string | null; linkedAlias: string | null }
 export interface AreaComment { id: string; body: string; created_at: number; updated_at: number; author_id: string; author_alias: string }
 export interface AreaDetail {
-  area: { id: string; name: string; kind: string; country: string; region: string | null; official_total_km: number | null; total_km_source: string | null; official_url: string | null; notes: string | null; vibe_score: number | null; apres_score: number | null };
+  area: { id: string; name: string; kind: string; country: string; region: string | null; official_total_km: number | null; total_km_source: string | null; official_url: string | null; notes: string | null; vibe_score: number | null; apres_score: number | null; facts_json?: string | null };
   links: { parent_id: string; parent_name: string; child_id: string; child_name: string; relation: string }[];
   sources: SourceRow[];
   snow: Snow[];
@@ -74,3 +74,10 @@ export function topLevel(c: Catalog) {
   const members = (id: string) => c.links.filter((l) => l.parent_id === id).map((l) => byId.get(l.child_id)).filter((a): a is CatalogArea => !!a);
   return c.areas.filter((a) => !childOf.has(a.id) || !byId.has(childOf.get(a.id)!)).map((a) => ({ area: a, members: members(a.id) }));
 }
+
+/** Datos fijos de la ficha (cotas, remontes, nieve artificial), con fuente y fecha. null = sin dato verificado. */
+export interface AreaFacts { base_m: number | null; top_m: number | null; lifts: number | null; snowmaking: string | null; source: string; source_url: string; checked_on: string }
+export const parseFacts = (json: string | null | undefined): AreaFacts | null => {
+  if (!json) return null;
+  try { return JSON.parse(json) as AreaFacts; } catch { return null; }
+};

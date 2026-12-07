@@ -21,6 +21,9 @@ import { weatherRoutes } from './routes/weather';
 import { cronRefreshForecasts, purgeWeatherUsage } from './weather';
 import { holidayRoutes } from './routes/holidays';
 import { fuelRoutes } from './routes/fuel';
+import { pushRoutes } from './routes/push';
+import { packingRoutes } from './routes/packing';
+import { dispatchPush } from './push';
 import { kmHistoryRoutes } from './routes/km-history';
 import { purgeGeoUsage } from './geo';
 import { purgeRateLimits } from './ratelimit';
@@ -99,6 +102,16 @@ app.use('/api/*', (c, next) => {
   return /^\/api\/(ingest\/|receipts\/|prices\/import\/|admin\/legacy\/sheets\/)/.test(p) ? largeBody(c, next) : smallBody(c, next);
 });
 
+// Avisos al dispositivo: tras cada petición que cambia algo (que puede haber creado avisos), se envían los pendientes en
+// segundo plano. Sin pendientes es una sola sentencia sobre un índice parcial vacío.
+app.use('/api/*', async (c, next) => {
+  await next();
+  if (c.req.method === 'GET' || c.req.method === 'OPTIONS' || c.res.status >= 400) return;
+  let ctx: ExecutionContext | null = null;
+  try { ctx = c.executionCtx as ExecutionContext; } catch { ctx = null; }
+  ctx?.waitUntil(dispatchPush(c.env.DB).catch((e) => console.error('push', String(e))));
+});
+
 app.get('/api/health', (c) => c.json({ ok: true }));
 
 // Autenticación: toda ruta bajo /api/ excepto las públicas exige un ID token válido.
@@ -148,6 +161,8 @@ app.route('/api/admin/runs', runAdminRoutes);
 app.route('/api/public', weatherRoutes);
 app.route('/api/public', holidayRoutes);
 app.route('/api/public', fuelRoutes);
+app.route('/api/push', pushRoutes);
+app.route('/api/trips', packingRoutes);
 app.route('/api/public', kmHistoryRoutes);
 
 app.all('/api/*', () => {
@@ -184,6 +199,8 @@ export default {
       return;
     }
     await cronRefreshForecasts(env.DB, env, nowMs);
+    // Avisos de nevada recién creados (y cualquier otro pendiente) al dispositivo.
+    await dispatchPush(env.DB, nowMs).catch((e) => console.error('push', String(e)));
   },
 } satisfies ExportedHandler<AppEnv['Bindings']>;
 

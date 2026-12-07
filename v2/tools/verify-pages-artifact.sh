@@ -5,7 +5,8 @@
 set -euo pipefail
 dir=$1; api=$2
 cd "$dir"
-unexpected=$(find . -type f ! -path './assets/*' ! -name index.html ! -name favicon.svg)
+# App instalable: manifiesto, iconos y el service worker de avisos (sin caché).
+unexpected=$(find . -type f ! -path './assets/*' ! -name index.html ! -name favicon.svg ! -name manifest.webmanifest ! -name sw.js ! -name 'icon-192.png' ! -name 'icon-512.png' ! -name 'icon-maskable-512.png' ! -name apple-touch-icon.png)
 [ -z "$unexpected" ] || { echo "Archivos inesperados: $unexpected"; exit 1; }
 if find . -type f \( -name '*.map' -o -name '*.csv' -o -name '*.sql' -o -name '*.sqlite*' -o -name '.env*' -o -name '_headers' \) | grep .; then echo "Archivos prohibidos"; exit 1; fi
 if grep -rlE 'demo-skitrip|127\.0\.0\.1:9099|demo-api-key' .; then echo "Restos del emulador en el build"; exit 1; fi

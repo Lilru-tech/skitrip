@@ -3,6 +3,7 @@ import { errorMessage, patch } from '../api';
 import { authErrorMessage, logout, resetPassword } from '../auth';
 import { Field } from '../components/Field';
 import { useToast } from '../components/Toast';
+import { PushSettings } from '../components/PushSettings';
 import { instantDate } from '../format';
 import { Link, usePageTitle } from '../router';
 import { useProfile, useSession } from '../session';
@@ -72,6 +73,7 @@ export function ProfilePage() {
           <div><dt>Miembro desde</dt><dd>{instantDate(profile.createdAt)}</dd></div>
         </dl>
       </section>
+      <PushSettings />
       <section className="panel stack" aria-labelledby="profile-more">
         <h2 id="profile-more">Más</h2>
         <ul className="list">

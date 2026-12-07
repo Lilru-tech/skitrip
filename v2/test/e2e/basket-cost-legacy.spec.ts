@@ -31,6 +31,8 @@ test('cesta: un producto repetido en dos filas da cobertura 100 % y la tabla mue
   // Dos filas del mismo producto cuentan como un producto: 1 de 1 con precio.
   await expect(page.locator('main')).toContainText('1 de 1 productos exactos con precio');
 
+  // La evolución de la cesta está plegada con los tickets.
+  await page.getByTestId('shopping-trip-advanced').locator('> summary').click();
   const totals = page.getByRole('region', { name: 'Total de la cesta por fecha' });
   await expect(totals).toContainText(dmy(d1));
   await expect(totals).toContainText('3,00 €');

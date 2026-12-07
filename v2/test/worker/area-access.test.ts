@@ -16,6 +16,9 @@ beforeAll(async () => {
   await seedCatalog(env.DB, catalog as any);
   // La migración ya se aplicó sin el catálogo real (no insertó nada): se repiten sus filas ahora que existe.
   for (const sql of inserts) await env.DB.prepare(sql).run();
+  // Las añadidas después (07/12/2026) vienen del catálogo, como hace la importación.
+  for (const x of (catalog as any).access_points ?? []) await env.DB.prepare('INSERT OR IGNORE INTO area_access (area_id, name, lat, lon, mode, note, source, confidence, checked_on) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)')
+    .bind(x.area, x.name, x.lat, x.lon, x.mode, x.note, x.source, x.confidence, x.checked_on).run();
   await env.DB.batch([
     env.DB.prepare(`INSERT OR IGNORE INTO origins (id, name, lat, lon) VALUES ('tarragona', 'Tarragona', 41.1189, 1.2445)`),
     ...routed.map((id) => env.DB.prepare(`INSERT OR IGNORE INTO routes (origin_id, area_id, access_name, road_km, duration_min, source, checked_on, validated) VALUES ('tarragona', ?1, 'x', 200, 180, 'manual', '2026-10-01', 0)`).bind(id)),
@@ -24,14 +27,14 @@ beforeAll(async () => {
 
 describe('accesos de las estaciones comparadas', () => {
   it('cada estación con ruta tiene un punto de llegada con fuente, fecha y grado de confirmación', async () => {
-    expect(inserts.length).toBe(routed.length);
+    expect(inserts.length + ((catalog as any).access_points ?? []).length).toBe(routed.length);
     const { results } = await env.DB.prepare('SELECT * FROM area_access').all<any>();
     const by = new Map(results.map((r) => [r.area_id, r]));
     for (const id of routed) {
       const a = by.get(id);
       expect(a, id).toBeTruthy();
       expect(a.source, id).toMatch(/^https:\/\//);
-      expect(a.checked_on, id).toBe('2026-10-16');
+      expect(['2026-10-16', '2026-12-07'], id).toContain(a.checked_on);
       expect(['contrasted', 'single_source', 'approximate'], id).toContain(a.confidence);
       // Las de varias fuentes citan al menos dos páginas; ninguna «contrastada» se apoya en una sola.
       if (a.confidence === 'contrasted') expect(a.source.split(' · ').length, id).toBeGreaterThanOrEqual(2);

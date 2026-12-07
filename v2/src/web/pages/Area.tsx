@@ -11,7 +11,8 @@ import { AREA_KIND_LABEL, AVAILABILITY_LABEL, euros, healthText, instant, isLegi
 import { useResource } from '../hooks';
 import { Link, setQuery, useLocation, usePageTitle } from '../router';
 import { useSession } from '../session';
-import type { AreaDetail, AreaRoute, Snow, SourceRow } from '../catalog';
+import type { AreaDetail, AreaFacts, AreaRoute, Snow, SourceRow } from '../catalog';
+import { parseFacts } from '../catalog';
 import type { Trip } from '../types';
 import { legacyAnomalyText, routeProvenance } from '../../core/legacy';
 import { SnowKm } from './Compare';
@@ -58,7 +59,6 @@ export function AreaPage({ areaId }: { areaId: string }) {
           <h1>{area.name}</h1>
           <p className="muted">{AREA_KIND_LABEL[area.kind] ?? area.kind}{area.region && ` · ${area.region}`} · {area.country}</p>
         </div>
-        {area.official_url && <a className="btn btn-secondary btn-small" href={area.official_url} target="_blank" rel="noopener noreferrer">Web oficial<span className="visually-hidden"> (se abre en otra pestaña)</span></a>}
       </div>
       {(parents.length > 0 || children.length > 0) && (
         <p className="panel small">
@@ -66,6 +66,13 @@ export function AreaPage({ areaId }: { areaId: string }) {
           {children.length > 0 && <>Incluye: {children.map((c, i) => <span key={c.child_id}>{i > 0 && ', '}<Link to={`/estaciones/${c.child_id}`}>{c.child_name}</Link></span>)}.</>}
         </p>
       )}
+
+      <AreaFactsPanel facts={parseFacts(area.facts_json)} officialUrl={area.official_url} mapUrl={d.data!.runs?.mapUrl ?? null} />
+      <nav className="section-index" aria-label="En esta ficha">
+        {[['a-snow', 'Estado actual'], ['a-runs', 'Pistas'], ['a-offers', 'Ofertas'], ['a-route', 'Cómo llegar'], ['a-com', 'Comentarios']].map(([id, label]) => (
+          <button key={id} type="button" className="btn btn-ghost btn-small" onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}>{label}</button>
+        ))}
+      </nav>
 
       <section className="panel stack" aria-labelledby="a-snow">
         <h2 id="a-snow">Estado actual</h2>
@@ -386,6 +393,35 @@ function RunsSection({ areaId, name, runs, memberRuns, memberNames, latest }: {
           <p className="small muted">El catálogo es lo que tiene la estación: no garantiza qué estará abierto en las fechas del viaje. {RUNS_CRITERION}</p>
         </div>
       </details>
+    </section>
+  );
+}
+
+const metres = (n: number) => `${n.toLocaleString('es-ES')} m`;
+
+/** Datos fijos de la estación: cotas, desnivel, remontes y nieve artificial, cada uno «sin dato» si la fuente no lo da. */
+function AreaFactsPanel({ facts, officialUrl, mapUrl }: { facts: AreaFacts | null; officialUrl: string | null; mapUrl: string | null }) {
+  const ext = <span className="visually-hidden"> (se abre en otra pestaña)</span>;
+  const rows: [string, string][] = facts ? [
+    ['Cotas', facts.base_m != null && facts.top_m != null ? `${metres(facts.base_m)} – ${metres(facts.top_m)} (desnivel ${metres(facts.top_m - facts.base_m)})` : 'Sin dato'],
+    ['Remontes', facts.lifts != null ? String(facts.lifts) : 'Sin dato'],
+    ['Nieve artificial', facts.snowmaking ?? 'Sin dato'],
+  ] : [];
+  return (
+    <section className="panel stack-s" aria-labelledby="a-facts" data-testid="area-facts">
+      <h2 id="a-facts">La estación</h2>
+      {facts ? (
+        <>
+          <dl className="facts facts-grid">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <p className="small muted">Fuente: <a href={facts.source_url} target="_blank" rel="noopener noreferrer">{facts.source}{ext}</a>, consultada el {numDate(facts.checked_on)}.</p>
+        </>
+      ) : <p className="small muted">Sin cotas ni remontes verificados para esta estación.</p>}
+      {(officialUrl || mapUrl) && (
+        <ul className="inline-links">
+          {officialUrl && <li><a href={officialUrl} target="_blank" rel="noopener noreferrer">Web oficial{ext}</a></li>}
+          {mapUrl && <li><a href={mapUrl} target="_blank" rel="noopener noreferrer">Plano de pistas{ext}</a></li>}
+        </ul>
+      )}
     </section>
   );
 }

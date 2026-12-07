@@ -251,3 +251,10 @@ ul.run-notes > li + li { margin-top: var(--space-1); }
 .trip-panel-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
 .next-step { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-3); border-radius: var(--radius-s); background: var(--accent-soft); }
 .next-step p { flex: 1 1 18rem; }
+
+/* Ficha: índice de secciones y enlaces de la estación. */
+.section-index { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.inline-links { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding: 0; margin: 0; }
+.push-steps { padding-left: 1.4em; margin: 0; display: grid; gap: var(--space-1); }
+.shop-total { font-size: 1.1rem; margin: 0; }
+.advanced-shopping { margin-top: var(--space-4); }
