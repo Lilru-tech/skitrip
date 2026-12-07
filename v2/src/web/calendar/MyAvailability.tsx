@@ -9,6 +9,8 @@ import { dayLongNoYear, dayShort, plural, range as fmtRange, STATUS_LABEL } from
 import type { DayStatus } from '../types';
 import { eachDay, selRange, weekdayMon0, WEEKDAYS, type Season, type Selection } from './dates';
 import { MonthGrid } from './MonthGrid';
+import { MARK_CALENDAR, useHolidayMarks } from './holidayMarks';
+import { today } from './dates';
 import { Legend, SYMBOL, type Status } from './Status';
 
 type Days = Record<string, DayStatus>;
@@ -20,6 +22,7 @@ export function MyAvailability({ season }: { season: Season }) {
   const [selection, setSelection] = useState<Selection | null>(null);
   const [saving, setSaving] = useState(false);
   const [patternOpen, setPatternOpen] = useState(false);
+  const marks = useHolidayMarks(season.start, season.end);
 
   const load = async () => {
     setLoadErr(null);
@@ -35,7 +38,10 @@ export function MyAvailability({ season }: { season: Season }) {
   const counts = useMemo(() => {
     const c = { free: 0, maybe: 0, busy: 0, unknown: 0 };
     if (!days) return c;
-    for (const d of eachDay(season.start, season.end)) c[days[d] ?? 'unknown']++;
+    // Desde hoy: los días pasados ya no se pueden marcar y no cuentan como «sin indicar».
+    const t = today();
+    if (t > season.end) return c;
+    for (const d of eachDay(t > season.start ? t : season.start, season.end)) c[days[d] ?? 'unknown']++;
     return c;
   }, [days, season]);
 
@@ -91,7 +97,8 @@ export function MyAvailability({ season }: { season: Season }) {
         Toca el primer día y después el último para elegir un rango (en ordenador también puedes arrastrar). Con teclado: flechas para moverte,
         Espacio o Intro para seleccionar y Mayúsculas + flechas para ampliar. Luego elige el estado.
       </p>
-      <MonthGrid idPrefix="mine" from={season.start} to={season.end} cell={cell} selection={selection} onSelectionChange={setSelection} describedBy="cal-help" />
+      <p className="muted small"><span className="legend-holiday" aria-hidden="true" />Festivo o vacaciones escolares en {MARK_CALENDAR.label}. Los días que ya han pasado no se pueden marcar.</p>
+      <MonthGrid idPrefix="mine" from={season.start} to={season.end} cell={cell} selection={selection} onSelectionChange={setSelection} describedBy="cal-help" pastBefore={today()} marks={marks} />
 
       {selection && sel && (
         <div className="action-bar" role="region" aria-label="Aplicar estado a la selección">
@@ -121,13 +128,15 @@ export function MyAvailability({ season }: { season: Season }) {
 function WeeklyPattern({ open, season, onClose, onApplied }: { open: boolean; season: Season; onClose: () => void; onApplied: () => void }) {
   const toast = useToast();
   const [weekdays, setWeekdays] = useState<number[]>([4, 5]);
-  const [from, setFrom] = useState(season.start);
+  // Desde hoy (o el inicio de la temporada): los días pasados no se marcan.
+  const firstDay = () => { const t = today(); return t > season.start && t <= season.end ? t : season.start; };
+  const [from, setFrom] = useState(firstDay);
   const [to, setTo] = useState(season.end);
   const [status, setStatus] = useState<DayStatus | 'clear'>('free');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => { setFrom(season.start); setTo(season.end); }, [season.start, season.end]);
+  useEffect(() => { setFrom(firstDay()); setTo(season.end); }, [season.start, season.end]);
 
   const affected = useMemo(() => (from && to && to >= from ? eachDay(from, to).filter((d) => weekdays.includes(weekdayMon0(d))).length : 0), [from, to, weekdays]);
 

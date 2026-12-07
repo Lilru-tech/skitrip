@@ -17,10 +17,16 @@ interface Props {
   /** Descripción para lectores de pantalla (instrucciones). */
   describedBy?: string;
   idPrefix: string;
+  /** Días anteriores a esta fecha: se ven atenuados y no se pueden seleccionar (ya han pasado). */
+  pastBefore?: string;
+  /** Festivos y vacaciones por día (nombre): se marcan con un punto y se leen en la etiqueta. */
+  marks?: ReadonlyMap<string, string>;
 }
 
-export function MonthGrid({ from, to, cell, selection, onSelectionChange, describedBy, idPrefix }: Props) {
+export function MonthGrid({ from: shownFrom, to, cell, selection, onSelectionChange, describedBy, idPrefix, pastBefore, marks }: Props) {
   const t = today();
+  // Primer día seleccionable: los anteriores se muestran, pero no se pueden elegir.
+  const from = pastBefore && pastBefore > shownFrom ? (pastBefore > to ? to : pastBefore) : shownFrom;
   const [focused, setFocused] = useState(() => clamp(t, from, to));
   const root = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
@@ -40,10 +46,11 @@ export function MonthGrid({ from, to, cell, selection, onSelectionChange, descri
   }, [focused]);
 
   const tap = useCallback((d: string) => {
+    if (d < from) return;
     const s = selRef.current;
     if (s && s.pending) onSelectionChange({ anchor: s.anchor, end: d, pending: false });
     else onSelectionChange({ anchor: d, end: d, pending: true });
-  }, [onSelectionChange]);
+  }, [onSelectionChange, from]);
 
   useEffect(() => {
     const up = () => {
@@ -93,7 +100,7 @@ export function MonthGrid({ from, to, cell, selection, onSelectionChange, descri
 
   return (
     <div className="months" ref={root} onKeyDown={onKeyDown}>
-      {monthsBetween(from, to).map((m) => {
+      {monthsBetween(shownFrom, to).map((m) => {
         const titleId = `${idPrefix}-${m}`;
         return (
           <section key={m} className="month" aria-labelledby={titleId}>
@@ -107,16 +114,25 @@ export function MonthGrid({ from, to, cell, selection, onSelectionChange, descri
               {monthWeeks(m).map((week, wi) => (
                 <div role="row" className="grid-row" key={wi}>
                   {week.map((d, di) => {
-                    if (!d || d < from || d > to) return <div key={di} role="gridcell" className="cell cell-void" aria-hidden="true" />;
+                    if (!d || d < shownFrom || d > to) return <div key={di} role="gridcell" className="cell cell-void" aria-hidden="true" />;
+                    const mark = marks?.get(d);
+                    if (d < from) {
+                      return (
+                        <div key={d} role="gridcell" data-date={d} aria-disabled="true" className="cell cell-past" aria-label={`${cell(d).label} (ya ha pasado)`}>
+                          <span className="cell-day">{Number(d.slice(8))}</span>
+                        </div>
+                      );
+                    }
                     const info = cell(d);
                     const selected = inSel(selection, d);
                     return (
                       <div key={d} role="gridcell" data-date={d} tabIndex={d === focused ? 0 : -1}
-                        aria-selected={selected} aria-label={info.label + (d === t ? ' (hoy)' : '')}
-                        className={`cell ${info.className}${selected ? ' is-selected' : ''}${d === t ? ' is-today' : ''}${selection?.pending && selection.anchor === d ? ' is-anchor' : ''}`}
+                        aria-selected={selected} aria-label={info.label + (mark ? `; ${mark}` : '') + (d === t ? ' (hoy)' : '')}
+                        className={`cell ${info.className}${selected ? ' is-selected' : ''}${d === t ? ' is-today' : ''}${mark ? ' is-holiday' : ''}${selection?.pending && selection.anchor === d ? ' is-anchor' : ''}`}
                         onFocus={() => setFocused(d)}
                         onPointerDown={(e) => {
                           if (e.pointerType !== 'mouse' || e.button !== 0 || e.shiftKey) return;
+                          // (los días pasados no llegan aquí)
                           drag.current = { anchor: d, moved: false };
                         }}
                         onPointerEnter={() => {
@@ -131,6 +147,7 @@ export function MonthGrid({ from, to, cell, selection, onSelectionChange, descri
                           else tap(d);
                         }}>
                         {info.content}
+                        {mark && <span className="cell-holiday" aria-hidden="true" title={mark} />}
                       </div>
                     );
                   })}

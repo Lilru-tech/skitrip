@@ -1,7 +1,9 @@
 // Ficha › Estado actual › «Comparar con otros años»: km esquiables de las mismas fechas (día y mes) en cada temporada con
 // datos. Resumen sencillo por temporada; el día a día y la procedencia, plegados. Nada se estima: «Sin dato» donde falte.
 import { get } from '../api';
-import { useKeyedResource } from '../hooks';
+import { useKeyedResource, useResource } from '../hooks';
+import { useSession } from '../session';
+import type { Trip } from '../types';
 import { setQuery } from '../router';
 import { dayLong, kmText, numDate, PROVIDER_LABEL } from '../format';
 import { ErrorState, Loading } from './States';
@@ -49,8 +51,16 @@ function SeasonSummary({ s, single }: { s: KmSeason; single: boolean }) {
 
 export function KmCompare({ areaId, name, fromParam, toParam }: { areaId: string; name: string; fromParam: string | null; toParam: string | null }) {
   const today = todayMadrid();
-  const from = fromParam && validMmdd(fromParam) ? fromParam : today.slice(5);
-  const to = toParam && validMmdd(toParam) ? toParam : from;
+  // Sin fechas en la URL: las de tu próximo viaje (primero uno a esta estación), si caben en el máximo; si no, hoy.
+  const { state } = useSession();
+  const signedIn = state.status === 'ready';
+  const trips = useResource(() => (signedIn ? get<{ trips: Trip[] }>('/api/trips').catch(() => ({ trips: [] as Trip[] })) : Promise.resolve({ trips: [] as Trip[] })), [signedIn]);
+  const upcoming = (trips.data?.trips ?? [])
+    .filter((t) => t.startDate && t.endDate && t.endDate >= today && (t.status === 'planning' || t.status === 'decided') && rangeMmdds(t.startDate.slice(5), t.endDate.slice(5)))
+    .sort((a, b) => Number(b.areaId === areaId) - Number(a.areaId === areaId) || a.startDate!.localeCompare(b.startDate!));
+  const tripRange = !fromParam && upcoming[0] ? upcoming[0] : null;
+  const from = fromParam && validMmdd(fromParam) ? fromParam : tripRange ? tripRange.startDate!.slice(5) : today.slice(5);
+  const to = toParam && validMmdd(toParam) ? toParam : tripRange && !fromParam ? tripRange.endDate!.slice(5) : from;
   const mmdds = rangeMmdds(from, to);
   const key = mmdds ? `${areaId}|${from}|${to}` : null;
   const r = useKeyedResource(key, () => get<KmHistoryResponse>(`/api/public/areas/${encodeURIComponent(areaId)}/km-history?desde=${from}&hasta=${to}`));
@@ -80,7 +90,7 @@ export function KmCompare({ areaId, name, fromParam, toParam }: { areaId: string
           <input id="km-to" type="date" value={asDate(to)} onChange={(e) => onTo(e.target.value)} />
         </div>
       </div>
-      <p className="small muted">Solo cuentan el día y el mes: {single ? `el ${ddmm(from)}` : `del ${ddmm(from)} al ${ddmm(to)}`} de cada temporada.</p>
+      <p className="small muted">{tripRange && <>Fechas de tu viaje «{tripRange.name}». </>}Solo cuentan el día y el mes: {single ? `el ${ddmm(from)}` : `del ${ddmm(from)} al ${ddmm(to)}`} de cada temporada.</p>
       {!mmdds ? (
         <p className="notice notice-warn small" role="alert">Elige un intervalo de como máximo {KM_RANGE_MAX_DAYS} días dentro de una misma temporada (puede cruzar el año: del 28/12 al 03/01).</p>
       ) : r.error && !data ? <ErrorState message={r.error} onRetry={r.reload} /> : !data ? <Loading label="Cargando km de otros años…" /> : data.seasons.length === 0 ? (
