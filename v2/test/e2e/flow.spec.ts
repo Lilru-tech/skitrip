@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { makeUser, newUserPage, seasonStartYear, signUpUI, waitToast } from './helpers';
+import { makeUser, newUserPage, signUpUI, waitToast, seasonDay } from './helpers';
+import { dayShort } from '../../src/web/format';
 
 // Recorrido completo con dos personas: registro + alias, amistad, compartir calendario,
 // marcar días, crear viaje, invitar, aceptar y ver una ventana candidata en el calendario del viaje.
@@ -25,9 +26,8 @@ test('dos amigos organizan un viaje y encuentran una ventana candidata', async (
   await waitToast(pb, `Ahora eres amigo de ${ana.alias}.`);
   await expect(pb.getByRole('region', { name: /Tus amigos/ }).getByText(ana.alias, { exact: true })).toBeVisible();
 
-  // Ambas comparten su disponibilidad con sus amistades y marcan del viernes 11 al domingo 13 de diciembre como libres.
-  const y = seasonStartYear();
-  const days = [`${y}-12-11`, `${y}-12-12`, `${y}-12-13`];
+  // Ambas comparten su disponibilidad con sus amistades y marcan tres días seguidos de la temporada como libres.
+  const days = [seasonDay(4), seasonDay(5), seasonDay(6)];
   for (const p of [pa, pb]) {
     await p.goto('/#/calendario?vista=compartir');
     await p.getByLabel('Todas mis amistades').check();
@@ -47,7 +47,7 @@ test('dos amigos organizan un viaje y encuentran una ventana candidata', async (
   }
 
   // Ana crea el viaje e invita a Bea.
-  const tripName = `Puente ${y} ${ana.alias.slice(-4)}`;
+  const tripName = `Puente ${days[0].slice(0, 4)} ${ana.alias.slice(-4)}`;
   await pa.goto('/#/viajes');
   await pa.getByRole('button', { name: 'Nuevo viaje' }).click();
   const dialog = pa.getByRole('dialog', { name: 'Nuevo viaje' });
@@ -74,19 +74,19 @@ test('dos amigos organizan un viaje y encuentran una ventana candidata', async (
   await expect(pa.getByRole('heading', { level: 1, name: 'Calendario del viaje' })).toBeVisible();
   const isDesktop = (info.project.use.viewport?.width ?? 0) >= 1000;
   const windowRow = isDesktop
-    ? pa.locator('.window-table tbody tr').filter({ hasText: 'vie 11 dic' }).first()
-    : pa.getByRole('list', { name: 'Ventanas candidatas' }).getByRole('listitem').filter({ hasText: 'vie 11 dic' }).first();
+    ? pa.locator('.window-table tbody tr').filter({ hasText: dayShort(days[0]) }).first()
+    : pa.getByRole('list', { name: 'Ventanas candidatas' }).getByRole('listitem').filter({ hasText: dayShort(days[0]) }).first();
   await expect(windowRow).toBeVisible();
-  await expect(windowRow).toContainText('dom 13 dic');
+  await expect(windowRow).toContainText(dayShort(days[2]));
   await expect(windowRow).toContainText(isDesktop ? 'Con libres' : 'Encaja con quien está libre');
   await expect(windowRow).toContainText(bea.alias);
 
   // Proponer esas fechas y votar.
   await windowRow.getByRole('button', { name: /Proponer/ }).click();
   await waitToast(pa, /Fechas propuestas/);
-  await pa.getByRole('group', { name: /Tu voto para vie 11 dic/ }).getByRole('button', { name: 'Sí' }).click();
+  await pa.getByRole('group', { name: new RegExp(`Tu voto para ${dayShort(days[0])}`) }).getByRole('button', { name: 'Sí' }).click();
   await waitToast(pa, 'Voto guardado: Sí.');
-  await expect(pa.getByRole('group', { name: /Tu voto para vie 11 dic/ }).getByRole('button', { name: 'Sí' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(pa.getByRole('group', { name: new RegExp(`Tu voto para ${dayShort(days[0])}`) }).getByRole('button', { name: 'Sí' })).toHaveAttribute('aria-pressed', 'true');
 
   // Usar la propuesta como fechas del viaje (la propietaria puede; Bea, miembro, no ve el botón).
   await pa.getByRole('button', { name: /Usar vie 11 dic a dom 13 dic como fechas del viaje/ }).click();

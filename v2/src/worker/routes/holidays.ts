@@ -4,7 +4,7 @@ import { Hono } from 'hono';
 import type { AppEnv } from '../env';
 import { ApiError } from '../http';
 import { daysBetween, eachDay, isValidDate, todayMadrid } from '../../core/dates';
-import { calendarDays, HOLIDAY_MAX_DAYS, HOLIDAY_SOURCE, type HolidayKind, type HolidayPeriod } from '../../core/holidays';
+import { calendarDays, HOLIDAY_CALENDARS, HOLIDAY_MAX_DAYS, HOLIDAY_SOURCE, type HolidayKind, type HolidayPeriod } from '../../core/holidays';
 
 export const holidayRoutes = new Hono<AppEnv>();
 
@@ -36,4 +36,29 @@ holidayRoutes.get('/holidays', async (c) => {
   }
   const days = eachDay(from, to);
   return c.json({ from, to, days, calendars: calendarDays(days, periods, known), fetchedAt, source: HOLIDAY_SOURCE });
+});
+
+/** Días de festivo o vacaciones escolares de un calendario (para marcar el calendario de disponibilidad). Solo periodos
+ * de todo el territorio; un festivo local o de parte de la comunidad no se marca. Como mucho una temporada (200 días). */
+export const HOLIDAY_MARKS_MAX_DAYS = 200;
+holidayRoutes.get('/holidays/marks', async (c) => {
+  const cal = c.req.query('calendario') ?? 'es-ct';
+  const from = c.req.query('desde') ?? '';
+  const to = c.req.query('hasta') ?? '';
+  if (!HOLIDAY_CALENDARS.some((h) => h.id === cal)) throw new ApiError(422, 'validation', 'Calendario desconocido.');
+  if (!isValidDate(from) || !isValidDate(to) || to < from) throw new ApiError(422, 'validation', 'Fechas no válidas (AAAA-MM-DD).');
+  if (daysBetween(from, to) >= HOLIDAY_MARKS_MAX_DAYS) throw new ApiError(422, 'validation', `Como mucho ${HOLIDAY_MARKS_MAX_DAYS} días.`);
+  const { results } = await c.env.DB.prepare(
+    `SELECT kind, start_date, end_date, name FROM holiday_periods WHERE calendar_id = ?1 AND scope = 'all' AND end_date >= ?2 AND start_date <= ?3 ORDER BY start_date`,
+  ).bind(cal, from, to).all<{ kind: HolidayKind; start_date: string; end_date: string; name: string }>();
+  const days: Record<string, string[]> = {};
+  for (const r of results) {
+    const label = r.kind === 'school' ? `Vacaciones: ${r.name}` : `Festivo: ${r.name}`;
+    for (const d of eachDay(r.start_date < from ? from : r.start_date, r.end_date > to ? to : r.end_date)) {
+      const list = (days[d] ??= []);
+      if (!list.includes(label)) list.push(label);
+    }
+  }
+  c.header('Cache-Control', 'public, max-age=3600');
+  return c.json({ calendar: cal, from, to, days, source: HOLIDAY_SOURCE });
 });

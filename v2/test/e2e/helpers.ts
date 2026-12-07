@@ -92,3 +92,14 @@ export async function expectNoHorizontalOverflow(page: Page, label: string) {
 export async function waitToast(page: Page, text: string | RegExp) {
   await expect(page.locator('.toasts').getByText(text).first()).toBeVisible();
 }
+
+/** Día de la temporada `offset` días después del primer día que se puede marcar: el 1 de diciembre o, con la temporada
+ * empezada, hoy (los días pasados no se pueden seleccionar). Evita tests que caducan al avanzar el calendario. */
+export function seasonDay(offset = 0): string {
+  const y = seasonStartYear();
+  const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const base = today > `${y}-12-01` ? today : `${y}-12-01`;
+  const d = new Date(`${base}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + offset);
+  return d.toISOString().slice(0, 10);
+}

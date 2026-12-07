@@ -300,3 +300,8 @@
 @media (min-width: 760px) { .landing-points { grid-template-columns: repeat(3, 1fr); } }
 .landing-points h2 { font-family: var(--font-serif); font-weight: 600; font-size: 1.2rem; margin-bottom: var(--space-2); }
 .landing-points p { color: var(--text-muted); }
+
+/* Días pasados (no seleccionables) y festivos/vacaciones marcados con un punto. */
+.cell-past { cursor: default; background: transparent; border: 1px dashed var(--border); color: var(--text-muted); opacity: 0.55; }
+.cell-holiday { position: absolute; top: 4px; right: 4px; width: 7px; height: 7px; border-radius: 50%; background: #b5651d; }
+.legend-holiday { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #b5651d; margin-right: 4px; }

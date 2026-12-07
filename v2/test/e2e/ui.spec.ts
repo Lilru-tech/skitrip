@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { apiAs, createUserViaApi, distinctIp, expectNoHorizontalOverflow, loginUI, makeUser, seasonStartYear } from './helpers';
+import { apiAs, createUserViaApi, distinctIp, expectNoHorizontalOverflow, loginUI, makeUser, seasonDay, seasonStartYear } from './helpers';
 
 async function loggedIn(page: Page, request: import('@playwright/test').APIRequestContext) {
   const u = makeUser('ui');
@@ -39,8 +39,7 @@ test('sin desbordamiento horizontal en las páginas principales', async ({ page,
   }
   // Con una selección activa aparece la barra de acciones: tampoco debe desbordar.
   await page.goto('/#/calendario');
-  const y = seasonStartYear();
-  await page.locator(`[data-date="${y}-12-01"]`).click();
+  await page.locator(`[data-date="${seasonDay()}"]`).click();
   await expect(page.getByRole('region', { name: 'Aplicar estado a la selección' })).toBeVisible();
   await expectNoHorizontalOverflow(page, `/calendario con selección (${info.project.name})`);
 });
@@ -68,11 +67,8 @@ test('el calendario se maneja solo con teclado', async ({ page, request }) => {
   }
   // El foco empieza en el primer día seleccionable: el 1 de diciembre o, con la temporada empezada, hoy (los días
   // pasados no se pueden marcar). Los pasos siguientes son relativos a ese día.
-  const y = seasonStartYear();
-  const todayMadrid = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Madrid' });
-  const base = todayMadrid > `${y}-12-01` ? todayMadrid : `${y}-12-01`;
-  const plus = (n: number) => { const d = new Date(`${base}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-  expect(date).toBe(base);
+  const plus = seasonDay;
+  expect(date).toBe(seasonDay());
 
   const active = () => page.evaluate(() => (document.activeElement as HTMLElement).dataset.date);
   await page.keyboard.press('ArrowRight');
@@ -154,9 +150,8 @@ test('patrón semanal: viernes y sábados libres con excepciones', async ({ page
   await expect(pd.getByLabel('sábado')).toBeChecked();
   await pd.getByRole('button', { name: /Aplicar a \d+ días/ }).click();
   await expect(page.locator('.toasts')).toContainText('Patrón aplicado');
-  const y = seasonStartYear();
-  // Primer viernes de diciembre de la temporada.
-  const firstFri = [...Array(7)].map((_, i) => `${y}-12-0${i + 1}`).find((d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 5)!;
+  // Primer viernes que todavía se puede marcar (el patrón empieza hoy o el 1 de diciembre).
+  const firstFri = [...Array(7)].map((_, i) => seasonDay(i)).find((d) => new Date(`${d}T00:00:00Z`).getUTCDay() === 5)!;
   await expect(page.locator(`[data-date="${firstFri}"]`)).toHaveAttribute('aria-label', /: libre$/);
   // Excepción: ese viernes, ocupado.
   await page.locator(`[data-date="${firstFri}"]`).click();

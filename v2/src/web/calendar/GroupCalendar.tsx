@@ -6,6 +6,8 @@ import { dayLongNoYear, dayShort, plural, range as fmtRange, STATUS_LABEL } from
 import type { CandidateWindow, CommonResponse, DayStatus } from '../types';
 import { eachDay, selRange, type Selection } from './dates';
 import { MonthGrid } from './MonthGrid';
+import { MARK_CALENDAR, useHolidayMarks } from './holidayMarks';
+import { today } from './dates';
 import { Legend, StatusSwatch, SYMBOL, type Status } from './Status';
 
 /** Símbolo de cada recuento en la casilla: nunca solo color. */
@@ -30,6 +32,7 @@ export function GroupCalendar({ data, alias, from, to, selection, onSelectionCha
   const total = data.people.length;
 
   const own = meId ? data.people.find((p) => p.id === meId) : undefined;
+  const marks = useHolidayMarks(from, to);
 
   const cell = (d: string) => {
     const c = byDay.get(d);
@@ -72,7 +75,8 @@ export function GroupCalendar({ data, alias, from, to, selection, onSelectionCha
         Cada día cuenta cuántas personas están libres (✓), quizá (?), ocupadas (✕), sin indicar (·) y sin compartir (—). Es un recuento del grupo:
         que una persona esté ocupada no marca el día como ocupado para todas.{own?.days ? ' La marca de la esquina es tu propio estado.' : ''} Selecciona un día o un rango para ver el detalle por persona.
       </p>
-      <MonthGrid idPrefix={idPrefix} from={from} to={to} cell={cell} selection={selection} onSelectionChange={onSelectionChange} describedBy={`${idPrefix}-help`} />
+      <p className="muted small"><span className="legend-holiday" aria-hidden="true" />Festivo o vacaciones escolares en {MARK_CALENDAR.label}.</p>
+      <MonthGrid idPrefix={idPrefix} from={from} to={to} cell={cell} selection={selection} onSelectionChange={onSelectionChange} describedBy={`${idPrefix}-help`} pastBefore={today()} marks={marks} />
       {sel && <SelectionDetail data={data} alias={alias} range={sel} onClear={() => onSelectionChange(null)} actions={selectionActions?.(sel)} />}
     </div>
   );

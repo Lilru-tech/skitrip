@@ -23,6 +23,7 @@ import { ForecastSummaryText, type CompareForecast } from '../components/Forecas
 import { weatherCriterion, type Criterion, type CriterionEntry } from '../../core/trip-criteria';
 import { todayMadrid } from '../../core/dates';
 import { CatalogRunsText, NowRunsText, RUNS_CRITERION, RunsIssueDetail, RunsProvenance } from '../components/Runs';
+import { toggleFavorite, useFavorites } from '../favorites';
 
 type Mode = 'lodging' | 'lodging_forfait';
 type Context = 'plan' | 'ahora';
@@ -33,6 +34,11 @@ const SLIDERS: (keyof Weights)[] = ['snowNow', 'size', 'runs', 'distance', 'vibe
 // El coste solo puntúa con un viaje elegido y presupuestos completos (mismas fechas y condiciones); sin eso, su peso
 // efectivo es 0. Al planificar, la nieve de hoy no puntúa por defecto (no dice nada de las fechas del viaje).
 const INITIAL_WEIGHTS: Record<Context, Weights> = { plan: { ...DEFAULT_WEIGHTS, snowNow: 0 }, ahora: { ...DEFAULT_WEIGHTS } };
+
+/** Orden de la lista: la puntuación (por defecto) u otro dato. Lo que falta va siempre al final, nunca como 0. */
+type SortKey = 'score' | 'openKm' | 'distance' | 'totalKm' | 'cost';
+const SORT_LABEL: Record<SortKey, string> = { score: 'Puntuación', openKm: 'Km abiertos hoy', distance: 'Más cerca', totalKm: 'Km de pistas', cost: 'Coste por persona' };
+type View = 'cards' | 'table';
 
 /** Pistas de una entrada: catálogo (propio o suma de sus estaciones) y abiertas del parte vigente. */
 function entryRuns(area: CatalogArea, members: CatalogArea[], nowMs: number): { cat: EntryCatalogRuns; now: RunsNow } {
@@ -64,6 +70,10 @@ export function ComparePage() {
   const [maxKmText, setMaxKmText] = useState('300');
   const maxKm = Math.max(0, Number(maxKmText) || 0);
   const [weightsBy, setWeightsBy] = useState(INITIAL_WEIGHTS);
+  const sortQ = query.get('orden') as SortKey | null;
+  const view: View = query.get('vista') === 'tabla' ? 'table' : 'cards';
+  const onlyFav = query.get('favoritas') === '1';
+  const favorites = useFavorites();
   const setWeights = (w: Weights) => setWeightsBy((all) => ({ ...all, [ctx]: w }));
 
   // Coste por persona de un viaje: presupuestos completos de sus candidaturas, calculados cada uno en su estación.
@@ -157,9 +167,31 @@ export function ComparePage() {
     };
   }, [catalog.data, maxKm, weights, ctx, costActive, costByArea, origin, customRoutes, forecast.data, forecast.error, trip?.startDate, trip?.endDate]);
 
+  const sortKey: SortKey = sortQ && sortQ in SORT_LABEL && (sortQ !== 'cost' || costActive) ? sortQ : 'score';
+  const shown = useMemo(() => {
+    if (!groups) return null;
+    const fav = <T extends { area: CatalogArea }>(list: T[]) => (onlyFav ? list.filter((e) => favorites.includes(e.area.id)) : list);
+    const ranked = fav(groups.ranked);
+    const value = (e: (typeof ranked)[number]): number | null => {
+      switch (sortKey) {
+        case 'openKm': return e.status.status === 'unknown' || !e.area.snow ? null : e.area.snow.openKm;
+        case 'distance': return e.area.route?.roadKm != null ? -e.area.route.roadKm : null;
+        case 'totalKm': return e.area.snow?.totalKm ?? e.area.officialTotalKm;
+        case 'cost': { const c = costByArea?.get(e.area.id)?.perPersonCents; return c != null ? -c : null; }
+        default: return null;
+      }
+    };
+    const sorted = sortKey === 'score' ? ranked : [...ranked].sort((a, b) => {
+      const va = value(a), vb = value(b);
+      if (va == null || vb == null) return va == null ? (vb == null ? 0 : 1) : -1;
+      return vb - va;
+    });
+    return { ranked: sorted, unknownNow: fav(groups.unknownNow), closedNow: fav(groups.closedNow), far: fav(groups.far), noRoute: fav(groups.noRoute) };
+  }, [groups, sortKey, onlyFav, favorites, costByArea]);
+
   const originName = origin === 'tarragona' ? 'Tarragona' : origin === 'sabadell' ? 'Sabadell' : custom?.label ?? 'tu origen';
   const card = (e: { area: CatalogArea; members: CatalogArea[]; status: ResortStatusInfo; runs: { cat: EntryCatalogRuns; now: RunsNow } }, extra: { rank?: number; score?: ReturnType<typeof scoreRows>[number] } = {}) => (
-    <AreaCard key={e.area.id} area={e.area} members={e.members} status={e.status} runs={e.runs} mode={mode} origin={originName} ctx={ctx} cost={!trip ? undefined : costByArea ? costByArea.get(e.area.id) ?? null : costs.error ? 'error' : 'loading'} forecast={forecastBy} {...extra} />
+    <AreaCard key={e.area.id} area={e.area} members={e.members} status={e.status} runs={e.runs} mode={mode} origin={originName} ctx={ctx} cost={!trip ? undefined : costByArea ? costByArea.get(e.area.id) ?? null : costs.error ? 'error' : 'loading'} forecast={forecastBy} favorite={favorites.includes(e.area.id)} {...extra} />
   );
 
   return (
@@ -175,14 +207,18 @@ export function ComparePage() {
             onClick={(ev) => { ev.preventDefault(); setQuery('contexto', id === 'plan' ? null : id); }}>{label}</Link>
         ))}
       </nav>
-      <p className="muted">
-        {ctx === 'ahora'
-          ? 'Solo se recomiendan estaciones con apertura confirmada por su fuente y dato vigente. Las cerradas o con estado desconocido se listan aparte.'
-          : 'Se comparan todas las estaciones, abiertas o no: el estado de hoy no predice cómo estarán en las fechas del viaje. Por eso la nieve de hoy no puntúa por defecto.'}
-      </p>
-      <p className="muted small">{ctx === 'ahora'
-        ? 'Pistas abiertas: las del parte vigente frente al total del mismo parte. Sin parte vigente no se muestran las del catálogo en su lugar.'
-        : 'Número de pistas: el catálogo de cada estación, que no garantiza qué pistas estarán abiertas en las fechas del viaje.'} {RUNS_CRITERION}</p>
+      <details className="compare-help">
+        <summary>{ctx === 'ahora' ? 'Solo estaciones abiertas con dato de hoy. Cómo se compara' : 'Todas las estaciones, abiertas o no. Cómo se compara'}</summary>
+        <p className="muted">
+          {ctx === 'ahora'
+            ? 'Solo se recomiendan estaciones con apertura confirmada por su fuente y dato vigente. Las cerradas o con estado desconocido se listan aparte.'
+            : 'Se comparan todas las estaciones, abiertas o no: el estado de hoy no predice cómo estarán en las fechas del viaje. Por eso la nieve de hoy no puntúa por defecto.'}
+        </p>
+        <p className="muted small">{ctx === 'ahora'
+          ? 'Pistas abiertas: las del parte vigente frente al total del mismo parte. Sin parte vigente no se muestran las del catálogo en su lugar.'
+          : 'Número de pistas: el catálogo de cada estación, que no garantiza qué pistas estarán abiertas en las fechas del viaje.'} {RUNS_CRITERION}</p>
+        <p className="muted small">Las ofertas de cada estación se muestran en su ficha en modo «{MODALITY_LABEL[mode]}». Son orientativas, con fechas del proveedor.</p>
+      </details>
 
       <section className="panel stack" aria-labelledby="cmp-f">
         <h2 id="cmp-f">Filtros</h2>
@@ -239,7 +275,6 @@ export function ComparePage() {
           )}
           <p className="muted small">La <strong>cobertura</strong> dice qué parte de la puntuación se calcula con datos disponibles. No indica si la estación está abierta: eso lo dice su estado.</p>
         </details>
-        <p className="muted small">Las ofertas de cada estación se muestran en su ficha en modo «{MODALITY_LABEL[mode]}». Son orientativas, con fechas del proveedor.</p>
       </section>
 
       {catalog.loading && !catalog.data && <Loading label="Cargando estaciones…" />}
@@ -247,46 +282,63 @@ export function ComparePage() {
         <p className="muted">Elige y confirma tu punto de salida para ver las distancias. No se muestran las de Tarragona o Sabadell como si fueran tuyas.</p>
       )}
       {catalog.error && !catalog.data && <ErrorState message={catalog.error} onRetry={catalog.reload} />}
-      {groups && (
+      {groups && shown && (
         <>
+          <div className="list-tools" role="group" aria-label="Orden y vista">
+            <div className="field field-inline">
+              <label htmlFor="cmp-sort">Ordenar por</label>
+              <select id="cmp-sort" value={sortKey} onChange={(e) => setQuery('orden', e.target.value === 'score' ? null : e.target.value)}>
+                {(Object.keys(SORT_LABEL) as SortKey[]).filter((k) => k !== 'cost' || costActive).map((k) => <option key={k} value={k}>{SORT_LABEL[k]}</option>)}
+              </select>
+            </div>
+            <label className="chip"><input type="checkbox" checked={onlyFav} onChange={(e) => setQuery('favoritas', e.target.checked ? '1' : null)} /> Solo favoritas{favorites.length > 0 && ` (${favorites.length})`}</label>
+            <div className="segmented" role="radiogroup" aria-label="Vista">
+              {([['cards', 'Tarjetas'], ['table', 'Tabla']] as [View, string][]).map(([v, label]) => (
+                <label key={v} className="chip"><input type="radio" name="cmp-view" checked={view === v} onChange={() => setQuery('vista', v === 'table' ? 'tabla' : null)} /> {label}</label>
+              ))}
+            </div>
+          </div>
+          {onlyFav && favorites.length === 0 && <p className="muted small">Todavía no tienes favoritas: márcalas con la estrella de cada estación.</p>}
           <StatusOverview all={groups.counts.all} filtered={groups.counts.filtered} maxKm={maxKm} />
           <section className="stack" aria-labelledby="cmp-near">
-            <h2 id="cmp-near">{ctx === 'ahora' ? `Abiertas a ${maxKm} km o menos` : `A ${maxKm} km o menos por carretera`} <span className="count">{groups.ranked.length}</span></h2>
-            {groups.ranked.length === 0 ? (
+            <h2 id="cmp-near">{ctx === 'ahora' ? `Abiertas a ${maxKm} km o menos` : `A ${maxKm} km o menos por carretera`} <span className="count">{shown.ranked.length}</span></h2>
+            {shown.ranked.length === 0 ? (
               ctx === 'ahora'
                 ? <Empty title="Ninguna estación abierta confirmada dentro de esa distancia"><p>Revisa las de estado desconocido más abajo o cambia a «Planificar un viaje» para comparar todas.</p></Empty>
                 : <Empty title="Ninguna estación dentro de esa distancia"><p>Sube el máximo de kilómetros.</p></Empty>
+            ) : view === 'table' ? (
+              <CompareTable rows={shown.ranked} ctx={ctx} showRank={sortKey === 'score'} costByArea={trip ? costByArea : undefined} favorites={favorites} mode={mode} />
             ) : (
               <ol className="area-list" aria-label={ctx === 'ahora' ? 'Estaciones abiertas dentro de la distancia' : 'Estaciones dentro de la distancia'}>
-                {groups.ranked.map((e, i) => card(e, { rank: i + 1, score: e.score }))}
+                {shown.ranked.map((e, i) => card(e, { rank: sortKey === 'score' ? i + 1 : undefined, score: e.score }))}
               </ol>
             )}
           </section>
-          {groups.unknownNow.length > 0 && (
+          {shown.unknownNow.length > 0 && (
             <section className="stack" aria-labelledby="cmp-unknown">
-              <h2 id="cmp-unknown">Estado desconocido <span className="count">{groups.unknownNow.length}</span></h2>
+              <h2 id="cmp-unknown">Estado desconocido <span className="count">{shown.unknownNow.length}</span></h2>
               <p className="muted small">No hay un dato vigente de apertura: pueden estar abiertas o no. No se recomiendan ni se dan por cerradas; consulta su web oficial.</p>
-              <ul className="area-list" aria-label="Estaciones con estado desconocido">{groups.unknownNow.map((e) => card(e))}</ul>
+              <ul className="area-list" aria-label="Estaciones con estado desconocido">{shown.unknownNow.map((e) => card(e))}</ul>
             </section>
           )}
-          {groups.closedNow.length > 0 && (
+          {shown.closedNow.length > 0 && (
             <details className="panel">
-              <summary>Cerradas o fuera de temporada ahora <span className="count">{groups.closedNow.length}</span></summary>
+              <summary>Cerradas o fuera de temporada ahora <span className="count">{shown.closedNow.length}</span></summary>
               <p className="muted small">Cierre confirmado por su fuente con dato vigente. Sus fichas siguen disponibles para planificar fechas futuras.</p>
-              <ul className="area-list" aria-label="Estaciones cerradas ahora">{groups.closedNow.map((e) => card(e))}</ul>
+              <ul className="area-list" aria-label="Estaciones cerradas ahora">{shown.closedNow.map((e) => card(e))}</ul>
             </details>
           )}
-          {groups.far.length > 0 && (
+          {shown.far.length > 0 && (
             <details className="panel">
-              <summary>Más lejos de {maxKm} km <span className="count">{groups.far.length}</span></summary>
-              <ul className="area-list" aria-label="Estaciones fuera de la distancia">{groups.far.map((e) => card(e))}</ul>
+              <summary>Más lejos de {maxKm} km <span className="count">{shown.far.length}</span></summary>
+              <ul className="area-list" aria-label="Estaciones fuera de la distancia">{shown.far.map((e) => card(e))}</ul>
             </details>
           )}
-          {groups.noRoute.length > 0 && (
+          {shown.noRoute.length > 0 && (
             <section className="stack" aria-labelledby="cmp-noroute">
-              <h2 id="cmp-noroute">Sin distancia por carretera <span className="count">{groups.noRoute.length}</span></h2>
+              <h2 id="cmp-noroute">Sin distancia por carretera <span className="count">{shown.noRoute.length}</span></h2>
               <p className="muted small">No tenemos la ruta por carretera desde {originName}: no se filtran ni se tratan como cercanas.</p>
-              <ul className="area-list" aria-label="Estaciones sin distancia por carretera">{groups.noRoute.map((e) => card(e))}</ul>
+              <ul className="area-list" aria-label="Estaciones sin distancia por carretera">{shown.noRoute.map((e) => card(e))}</ul>
             </section>
           )}
         </>
@@ -425,8 +477,8 @@ function GeneralTips() {
   );
 }
 
-function AreaCard({ area, members, status, runs, mode, score, rank, origin, ctx, cost, forecast }: {
-  area: CatalogArea; members: CatalogArea[]; status: ResortStatusInfo; runs: { cat: EntryCatalogRuns; now: RunsNow }; mode: Mode; origin: string; ctx: Context; rank?: number;
+function AreaCard({ area, members, status, runs, mode, score, rank, origin, ctx, cost, forecast, favorite }: {
+  area: CatalogArea; members: CatalogArea[]; status: ResortStatusInfo; runs: { cat: EntryCatalogRuns; now: RunsNow }; mode: Mode; origin: string; ctx: Context; rank?: number; favorite: boolean;
   /** undefined = sin viaje elegido (no se muestra); null = el viaje no tiene candidaturas en esta estación;
    * 'loading' / 'error' = aún no hay costes de la selección actual (nunca se muestran los de otra). */
   cost?: AreaCost | null | 'loading' | 'error';
@@ -450,7 +502,10 @@ function AreaCard({ area, members, status, runs, mode, score, rank, origin, ctx,
     <li className={`area-card${closed ? ' is-closed' : ''}`}>
       <div className="area-card-head">
         <h3><Link to={href}>{rank != null && <span className="rank">{rank}.</span>} {area.name}</Link></h3>
-        <StatusBadge info={status} />
+        <span className="area-card-actions">
+          <FavoriteButton id={area.id} name={area.name} on={favorite} />
+          <StatusBadge info={status} />
+        </span>
       </div>
       {status.status === 'unknown' && (
         <p className="status-note">Estado desconocido: {status.reason}{status.lastKnown ? ` (último estado publicado: ${status.lastKnown})` : ''}. No se da por cerrada.</p>
@@ -554,5 +609,60 @@ function ForecastCell({ forecast, area, members }: { forecast: Map<string, Compa
         </span>
       ))}
     </span>
+  );
+}
+
+/** Estrella de favorita (se guarda en este navegador). */
+export function FavoriteButton({ id, name, on }: { id: string; name: string; on: boolean }) {
+  return (
+    <button type="button" className={`fav-btn${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => toggleFavorite(id)}
+      title={on ? 'Quitar de favoritas' : 'Añadir a favoritas'}>
+      <span aria-hidden="true">{on ? '★' : '☆'}</span><span className="visually-hidden">Favorita: {name}</span>
+    </button>
+  );
+}
+
+type TableRow = { area: CatalogArea; members: CatalogArea[]; status: ResortStatusInfo; runs: { cat: EntryCatalogRuns; now: RunsNow }; score: ReturnType<typeof scoreRows>[number] };
+/** Vista de tabla: las mismas estaciones y datos del resumen de las tarjetas, una fila por estación. */
+function CompareTable({ rows, ctx, showRank, costByArea, favorites, mode }: {
+  rows: TableRow[]; ctx: Context; showRank: boolean; costByArea: Map<string, AreaCost> | null | undefined; favorites: readonly string[]; mode: Mode;
+}) {
+  return (
+    <div className="table-scroll" data-testid="compare-table">
+      <table className="compare-table">
+        <thead>
+          <tr>
+            <th scope="col">Estación</th><th scope="col">Estado</th><th scope="col">Km abiertos</th><th scope="col">Distancia</th>
+            <th scope="col">{ctx === 'ahora' ? 'Pistas abiertas' : 'Pistas'}</th>
+            {costByArea !== undefined && <th scope="col">Coste/persona</th>}
+            <th scope="col">Puntuación</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((e, i) => {
+            const snow = e.area.snow;
+            const open = !snow || e.status.status === 'unknown' ? null : snow.openKm;
+            const total = snow?.totalKm ?? e.area.officialTotalKm;
+            const runsN = ctx === 'ahora' ? e.runs.now.open : e.runs.cat.comparableTotal ?? e.runs.cat.own?.total ?? null;
+            const cost = costByArea?.get(e.area.id)?.perPersonCents;
+            return (
+              <tr key={e.area.id}>
+                <th scope="row">
+                  <FavoriteButton id={e.area.id} name={e.area.name} on={favorites.includes(e.area.id)} />{' '}
+                  {showRank && <span className="rank">{i + 1}. </span>}
+                  <Link to={`/estaciones/${e.area.id}${mode === 'lodging_forfait' ? '?modalidad=lodging_forfait' : ''}`}>{e.area.name}</Link>
+                </th>
+                <td><StatusBadge info={e.status} /></td>
+                <td>{open != null ? <><strong>{kmText(open)}</strong> <span className="muted small">de {kmText(total)}</span></> : <span className="muted">{kmText(total)} · sin dato hoy</span>}</td>
+                <td>{e.area.route?.roadKm != null ? <>{kmText(e.area.route.roadKm)}{e.area.route.durationMin != null && <span className="muted small"> · {Math.floor(e.area.route.durationMin / 60)} h {e.area.route.durationMin % 60} min</span>}</> : <span className="muted">sin ruta</span>}</td>
+                <td>{runsN ?? <span className="muted">sin dato</span>}</td>
+                {costByArea !== undefined && <td>{cost != null ? euros(cost) : <span className="muted">pendiente</span>}</td>}
+                <td>{e.score.score.toLocaleString('es-ES')}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
   );
 }
